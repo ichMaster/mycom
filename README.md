@@ -58,10 +58,20 @@ uv sync
 ## Usage
 
 ```bash
-uv run mycom
+uv run mycom          # from the project directory
+./mycom.sh            # the start script: works from any directory
 ```
 
-Launches two file browser panels showing your current directory.
+On the first start both panels show the current directory; after that each panel restores its
+saved path (see Persistence below).
+
+`mycom.sh` finds the project next to itself (following symlinks) and runs
+`uv run --project <project dir> mycom`, which keeps your working directory. To get a `mycom`
+command on `PATH`, symlink it once:
+
+```bash
+ln -s "$PWD/mycom.sh" ~/.local/bin/mycom
+```
 
 
 ## Key Bindings

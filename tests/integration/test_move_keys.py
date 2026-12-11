@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import asyncio
-import time
+import threading
 
 import pytest
 
@@ -160,15 +159,21 @@ async def test_f6_cross_device_move_cancellation_leaves_source_intact(tmp_path, 
     import mycom.app as app_module
 
     real_execute_move_plan = app_module.execute_move_plan
+    # The worker parks after its first progress report until the test has
+    # pressed Cancel — deterministic, unlike a sleep-based slowdown, which let a
+    # loaded machine finish all 20 files before the click landed.
+    first_progress = threading.Event()
+    cancel_pressed = threading.Event()
 
-    def delayed_execute_move_plan(plan, cancel, conflict_policy, on_progress, **kwargs):
-        def slow_on_progress(progress):
-            time.sleep(0.03)
+    def gated_execute_move_plan(plan, cancel, conflict_policy, on_progress, **kwargs):
+        def gated_on_progress(progress):
             on_progress(progress)
+            first_progress.set()
+            cancel_pressed.wait(timeout=10)
 
-        return real_execute_move_plan(plan, cancel, conflict_policy, slow_on_progress, **kwargs)
+        return real_execute_move_plan(plan, cancel, conflict_policy, gated_on_progress, **kwargs)
 
-    monkeypatch.setattr(app_module, "execute_move_plan", delayed_execute_move_plan)
+    monkeypatch.setattr(app_module, "execute_move_plan", gated_execute_move_plan)
 
     src_dir = tmp_path / "src"
     dst_dir = tmp_path / "dst"
@@ -195,8 +200,9 @@ async def test_f6_cross_device_move_cancellation_leaves_source_intact(tmp_path, 
         await pilot.pause()
 
         await _wait_until(pilot, lambda: len(app.screen_stack) == 2)
-        await asyncio.sleep(0.1)
+        await _wait_until(pilot, first_progress.is_set)
         await pilot.click("#cancel")
+        cancel_pressed.set()
         await _wait_until(pilot, lambda: len(app.screen_stack) == 1, timeout=10.0)
 
     # A cancelled cross-device move legitimately deletes source files it has

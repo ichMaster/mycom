@@ -39,6 +39,7 @@ from mycom.fileops import (
 from mycom.keymap import Keymap
 from mycom.logging_setup import configure_logging
 from mycom.panels.file_browser import FileBrowserPanel
+from mycom.panels.highlight import load_rules
 from mycom.panels.views import ViewMode
 from mycom.state import PanelState, StateDB
 from mycom.theme import FAR_CLASSIC_THEME
@@ -210,6 +211,9 @@ class MyComApp(App):
         configure_logging()
         self._config = load_config()
         self._keymap = Keymap(self._config.keybindings)
+        # Loaded once, shared by both panels (F1.2); a bad user file falls
+        # back to the shipped rules and carries a notice shown on mount.
+        self._highlight_rules = load_rules()
         try:
             self._state_db: StateDB | None = StateDB()
         except Exception:
@@ -344,10 +348,13 @@ class MyComApp(App):
             show_hidden=self._show_hidden,
             sort_field=sort_field,
             sort_ascending=sort_ascending,
+            highlight_rules=self._highlight_rules,
         )
 
     def on_mount(self) -> None:
         self.active_panel.activate()
+        if self._highlight_rules.notice:
+            self.notify(self._highlight_rules.notice, severity="warning", timeout=8)
         for panel in (self._left_panel, self._right_panel):
             mode = self._pending_view_modes.get(panel.id or "")
             if mode is not None:

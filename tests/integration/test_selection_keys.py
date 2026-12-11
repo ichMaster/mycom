@@ -100,4 +100,5 @@ async def test_selected_row_renders_with_selected_fg_markup(tmp_path):
         await pilot.pause()
 
         cell = app.active_panel.file_list.get_cell("a.txt", "name")
-        assert cell == f"[{SELECTED_FG}]a.txt[/{SELECTED_FG}]"
+        assert cell.plain == "a.txt"
+        assert str(cell.style) == SELECTED_FG

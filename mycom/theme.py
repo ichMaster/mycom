@@ -30,7 +30,7 @@ PATHBAR_INACTIVE_FG = "#00ffff"
 HEADER_FG = "#ffff00"
 CURSOR_BG = "#008080"
 CURSOR_FG = "#000000"
-SELECTED_FG = "#ffff00"  # not yet consumed — selection model lands in v0.3
+SELECTED_FG = "#ffff00"
 KEYBAR_NUMBER_BG = "#000000"
 KEYBAR_NUMBER_FG = "#c0c0c0"
 KEYBAR_LABEL_BG = "#008080"
@@ -40,6 +40,34 @@ DIALOG_FG = "#000000"
 DIALOG_INPUT_BG = "#008080"
 DIALOG_INPUT_FG = "#000000"
 DIALOG_ERROR_FG = "#800000"  # FAR's dark red for dialog warnings
+
+# Highlighting groups (F1.2): FAR's default group colours, on the panel
+# background. Rule files (mycom/data/highlight.toml) name these keys; the
+# value is a Rich style. A selected entry keeps FAR's yellow, so a selection
+# is always recognizable whatever group the file is in.
+HL_DIR_FG = "#ffffff"
+HL_EXEC_FG = "#00ff00"
+HL_ARCHIVE_FG = "#ff00ff"
+HL_TEMP_FG = "#808000"  # FAR's "brown"
+HL_HIDDEN_FG = "#808080"  # dimmed
+HL_BROKEN_FG = "#ff0000"
+
+HIGHLIGHT_STYLES: dict[str, str] = {
+    "hl-dir": f"bold {HL_DIR_FG}",
+    "hl-dir-selected": f"bold {SELECTED_FG}",
+    "hl-exec": HL_EXEC_FG,
+    "hl-exec-selected": SELECTED_FG,
+    "hl-archive": HL_ARCHIVE_FG,
+    "hl-archive-selected": SELECTED_FG,
+    "hl-temp": HL_TEMP_FG,
+    "hl-temp-selected": SELECTED_FG,
+    "hl-hidden": HL_HIDDEN_FG,
+    "hl-hidden-selected": SELECTED_FG,
+    "hl-broken": HL_BROKEN_FG,
+    "hl-broken-selected": SELECTED_FG,
+}
+
+_HL_FOREGROUNDS = (HL_DIR_FG, HL_EXEC_FG, HL_ARCHIVE_FG, HL_TEMP_FG, HL_HIDDEN_FG, HL_BROKEN_FG)
 
 # Every themed (foreground, background) pair actually rendered together —
 # the set test_theme.py checks for post-downgrade distinctness.
@@ -55,6 +83,11 @@ FG_BG_PAIRS: tuple[tuple[str, str], ...] = (
     (DIALOG_FG, DIALOG_BG),
     (DIALOG_INPUT_FG, DIALOG_INPUT_BG),
     (DIALOG_ERROR_FG, DIALOG_BG),
+    # Highlighted names render on the panel background and, under the cursor,
+    # on the cursor background (the cell keeps its own foreground there).
+    *((fg, PANEL_BG) for fg in _HL_FOREGROUNDS),
+    *((fg, CURSOR_BG) for fg in _HL_FOREGROUNDS),
+    (SELECTED_FG, CURSOR_BG),
 )
 
 FAR_CLASSIC_THEME = Theme(

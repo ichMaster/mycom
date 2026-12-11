@@ -71,6 +71,10 @@ A panel renders an immutable listing snapshot: `list[FileEntry]` + sort + view m
 
 **Selection** is the input contract of every file operation: operations consume *selection-else-cursor*, and deselect processed entries on success. `..` is unselectable by invariant.
 
+**The `FileEntry` snapshot** (`utils/fs.py`) carries `name, path, is_dir, is_symlink, size, modified, permissions` and, since v1.1, `is_broken_link` — `True` for a symlink whose target cannot be reached (the stat of the target fails), `False` otherwise (default). Pinned by `test_file_entry_is_broken_link_contract`.
+
+**Highlighting groups** (v1.1, `panels/highlight.py`) are data: an ordered rule list in TOML — the shipped `mycom/data/highlight.toml`, replaced as a whole by `~/.config/mycom/highlight.toml` when that exists. A rule is a mask (the masks engine) plus optional predicates (`dir`, `symlink`, `executable`, `hidden`, `broken_link`) and a pair of theme colour keys (`normal`, `selected`); the first matching rule wins. The rules load and compile once at startup and both panels share them; an unusable user file logs a warning, falls back to the shipped set and shows a one-line notice. The colour keys resolve to Rich styles in `theme.py` (`HIGHLIGHT_STYLES`); `FileList` renders name cells as Rich `Text` with the resolved style, and no widget holds a colour.
+
 **View modes** (Brief/Full/Wide) are column layout definitions — data, not subclasses — anticipating v3+ custom columns.
 
 ## File operations engine

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from rich.text import Text
 from textual.widgets import DataTable
 from textual.widgets.data_table import RowDoesNotExist
 
@@ -46,10 +47,18 @@ def _bare_name(raw: str) -> str:
     return raw if raw == ".." else raw[1:]
 
 
-def _highlight_if_selected(text: str, name: str, selected: frozenset[str]) -> str:
-    if name not in selected:
-        return text
-    return f"[{SELECTED_FG}]{text}[/{SELECTED_FG}]"
+def name_cell(text: str, selected: bool, highlight: tuple[str, str] | None = None) -> Text:
+    """A name cell as Rich `Text` (never markup, so `[` in a name is literal).
+
+    `highlight` is the entry's (normal, selected) style pair from its
+    highlighting group; without one a selected name is FAR yellow and an
+    unselected one keeps the panel colour.
+    """
+    if highlight is not None:
+        style = highlight[1] if selected else highlight[0]
+    else:
+        style = SELECTED_FG if selected else ""
+    return Text(text, style=style)
 
 
 class FileList(DataTable):
@@ -142,9 +151,11 @@ class FileList(DataTable):
         """Load file entries into the table.
 
         Args:
-            entries: List of dicts with keys: name, size, modified, permissions, is_dir, is_symlink
+            entries: List of dicts with keys: name, size, modified, permissions, is_dir,
+                is_symlink, and optionally highlight — the (normal, selected) Rich
+                style pair of the entry's highlighting group
             path: The directory path these entries belong to.
-            selected: Names to render highlighted (yellow). `None` keeps whatever
+            selected: Names to render as selected. `None` keeps whatever
                 was last set (internal reloads from set_view_mode/set_sort_indicator
                 don't have a fresh set to pass and must not silently clear it).
         """
@@ -173,18 +184,24 @@ class FileList(DataTable):
             for field in spec.fields:
                 value = entry.get(field, "")
                 if field == "name":
-                    value = truncate_name(str(value), _NAME_TRUNCATE_WIDTH)
-                    value = _highlight_if_selected(value, entry["name"], self._selected_names)
+                    value = name_cell(
+                        truncate_name(str(value), _NAME_TRUNCATE_WIDTH),
+                        entry["name"] in self._selected_names,
+                        entry.get("highlight"),
+                    )
                 cells.append(value)
             self.add_row(*cells, key=entry["name"])
 
     def _load_brief(self, entries: list[dict], path: Path) -> None:
         self.clear()
         names: list[str] = []
+        highlights: list[tuple[str, str] | None] = []
         if path != Path("/"):
             names.append("..")
+            highlights.append(None)
         for entry in self._ordered(entries):
             names.append(_icon(entry) + entry["name"])
+            highlights.append(entry.get("highlight"))
         self._brief_names = names
 
         cols = self._brief_columns
@@ -195,8 +212,11 @@ class FileList(DataTable):
                 idx = r * cols + c
                 if idx < len(names):
                     raw = names[idx]
-                    cell = truncate_name(raw, _BRIEF_TRUNCATE_WIDTH)
-                    cell = _highlight_if_selected(cell, _bare_name(raw), self._selected_names)
+                    cell = name_cell(
+                        truncate_name(raw, _BRIEF_TRUNCATE_WIDTH),
+                        _bare_name(raw) in self._selected_names,
+                        highlights[idx],
+                    )
                 else:
                     cell = ""
                 cells.append(cell)

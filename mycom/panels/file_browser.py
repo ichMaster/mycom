@@ -11,6 +11,7 @@ from textual.widgets import Static
 
 from mycom.operations.sort import SORT_FIELDS, sort_entries
 from mycom.panels.base import BasePanel, PanelMode
+from mycom.panels.highlight import RuleSet
 from mycom.panels.views import ViewMode
 from mycom.utils.fs import FileEntry, format_date, format_permissions, format_size, list_directory
 from mycom.utils.masks import MaskSet, compile_masks
@@ -47,9 +48,11 @@ class FileBrowserPanel(BasePanel):
         show_hidden: bool = False,
         sort_field: str = "name",
         sort_ascending: bool = True,
+        highlight_rules: RuleSet | None = None,
         **kwargs,
     ) -> None:
         super().__init__(mode=PanelMode.FILE_BROWSER, **kwargs)
+        self._highlight_rules = highlight_rules
         self._current_path = start_path or Path.cwd()
         self._path_bar = PathBar(path=self._current_path)
         self._file_list = FileList()
@@ -165,6 +168,7 @@ class FileBrowserPanel(BasePanel):
                 "permissions": format_permissions(e.permissions),
                 "is_dir": e.is_dir,
                 "is_symlink": e.is_symlink,
+                "highlight": self._highlight_rules.styles(e) if self._highlight_rules else None,
             }
             for e in sorted_entries
         ]
@@ -173,6 +177,15 @@ class FileBrowserPanel(BasePanel):
         )
         self._path_bar.path = self._current_path
         self._update_footer()
+
+    def set_highlight_rules(self, rules: RuleSet | None) -> None:
+        """Use another highlighting rule set (or none) and re-render."""
+        self._highlight_rules = rules
+        self._render_entries()
+
+    @property
+    def highlight_rules(self) -> RuleSet | None:
+        return self._highlight_rules
 
     def set_view_mode(self, mode: ViewMode) -> None:
         """Switch this panel's view mode (Brief/Full/Wide)."""

@@ -1,0 +1,51 @@
+# MyCom highlighting groups — the shipped rule set (F1.2).
+#
+# A user file at ~/.config/mycom/highlight.toml replaces this whole set.
+# Rules are tried in order; the first one that matches an entry colours it.
+#
+# Keys of a [[rule]]:
+#   name         label for logs and notices (required)
+#   masks        a mask in MyCom's mask language (docs/masks.md); default "*"
+#   dir, symlink, executable, hidden, broken_link
+#                true / false; an omitted predicate is not checked
+#   normal       theme colour key for the entry when it is not selected (required)
+#   selected     theme colour key for the entry when it is selected (required)
+
+[[rule]]
+name = "Broken links"
+broken_link = true
+normal = "hl-broken"
+selected = "hl-broken-selected"
+
+[[rule]]
+name = "Hidden files"
+hidden = true
+normal = "hl-hidden"
+selected = "hl-hidden-selected"
+
+[[rule]]
+name = "Directories"
+dir = true
+normal = "hl-dir"
+selected = "hl-dir-selected"
+
+[[rule]]
+name = "Executables"
+dir = false
+executable = true
+normal = "hl-exec"
+selected = "hl-exec-selected"
+
+[[rule]]
+name = "Archives"
+masks = "*.zip;*.tar;*.gz;*.tgz;*.bz2;*.xz;*.7z;*.rar;*.zst"
+dir = false
+normal = "hl-archive"
+selected = "hl-archive-selected"
+
+[[rule]]
+name = "Temporary files"
+masks = "*.tmp;*.bak;*~;*.swp;*.temp"
+dir = false
+normal = "hl-temp"
+selected = "hl-temp-selected"

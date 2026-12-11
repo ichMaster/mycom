@@ -19,6 +19,7 @@ class FileEntry:
     size: int
     modified: float
     permissions: int
+    is_broken_link: bool = False  # a symlink whose target cannot be reached (v1.1)
 
 
 def list_directory(
@@ -53,15 +54,17 @@ def list_directory(
                 )
             except OSError:
                 # Broken symlink or inaccessible file
+                is_symlink = item.is_symlink()
                 entries.append(
                     FileEntry(
                         name=item.name,
                         path=item,
                         is_dir=False,
-                        is_symlink=item.is_symlink(),
+                        is_symlink=is_symlink,
                         size=0,
                         modified=0,
                         permissions=0,
+                        is_broken_link=is_symlink,
                     )
                 )
         return entries

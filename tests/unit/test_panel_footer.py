@@ -194,3 +194,16 @@ async def test_narrow_terminal_drops_totals_before_free_space(tmp_path):
         assert " free" in text
         assert "1 file" not in text  # totals went before the free space
         assert len(text) <= panel._footer.size.width
+
+
+def test_width_is_measured_in_terminal_cells():
+    """Code review v1.1, finding 3: a wide-character name pushed free space off."""
+    from rich.cells import cell_len
+
+    name = "日本語のファイル名.txt"  # 9 wide characters + ".txt" = 22 cells, 13 code points
+    totals = Totals(1, 0, 10)
+    fits_by_len = len(f"1 file, 0 dirs, 10 B  {name}  12.0 GB free of 465.0 GB")
+    text = format_footer(totals, DISK, cursor_name=name, width=fits_by_len)
+    assert cell_len(text) <= fits_by_len
+    assert name not in text  # the name went first
+    assert text.endswith("12.0 GB free of 465.0 GB")

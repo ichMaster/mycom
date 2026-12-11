@@ -11,6 +11,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from rich.cells import cell_len, set_cell_size
+
 from mycom.utils.fs import FileEntry, format_size
 
 SEPARATOR = "  "
@@ -82,7 +84,8 @@ def format_footer(
 ) -> str:
     """`128 files, 14 dirs, 2.3 GB  3 selected (1.2 MB)  name  12.3 GB free of 465.6 GB`.
 
-    The selection part appears only when something is selected. When `width`
+    The selection part appears only when something is selected. `width` is in
+    terminal cells (a CJK character takes two). When `width`
     is given and the text is longer, it shrinks step by step: the cursor name
     drops out, the free space loses its "of <total>", the totals lose their
     size, the totals drop out, then the selection summary; the free space
@@ -101,7 +104,7 @@ def format_footer(
 
     if width:
         for step in ("name", "compact-free", "compact-totals", "totals", "selection"):
-            if len(joined()) <= width:
+            if cell_len(joined()) <= width:
                 break
             if step == "compact-free":
                 parts["free"] = free_text(disk, compact=True)
@@ -110,6 +113,6 @@ def format_footer(
             else:
                 parts.pop(step, None)
     text = joined()
-    if width and len(text) > width:
-        text = text[:width]
+    if width and cell_len(text) > width:
+        text = set_cell_size(text, width)
     return text

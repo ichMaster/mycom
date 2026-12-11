@@ -97,7 +97,7 @@ The viewer's contract is *instant at any size*: windowed reads/mmap, `End` seeks
 
 ## Dialog kit and theme
 
-Every modal is built from one kit: framed window, title, content, button row; `Tab`/arrows focus, hotkey letters, `Enter` default, `Esc` cancel, stacking. The audit rule "zero ad-hoc modal code" keeps interaction uniform — including AI palette and agent permission dialogs, which are deliberately ordinary dialogs.
+Every modal is built from one kit: framed window, title, content, button row; `Tab`/arrows focus, hotkey letters, `Enter` default, `Esc` cancel, stacking. Input validation is a kit feature too: `InputDialog(validator=…)` calls the validator on OK/`Enter`, shows a returned error text under the input (verbatim — the mask dialogs show the mask, a caret line and the message from `MaskError`) and stays open until the text is valid or the dialog is cancelled; editing the input clears the error. The audit rule "zero ad-hoc modal code" keeps interaction uniform — including AI palette and agent permission dialogs, which are deliberately ordinary dialogs.
 
 The default theme is the exact FAR palette (source: `colormix.cpp`/`palette.cpp`, confirmed against a live FAR screenshot):
 

@@ -13,7 +13,7 @@ from mycom.operations.sort import SORT_FIELDS, sort_entries
 from mycom.panels.base import BasePanel, PanelMode
 from mycom.panels.views import ViewMode
 from mycom.utils.fs import FileEntry, format_date, format_permissions, format_size, list_directory
-from mycom.utils.masks import match_any
+from mycom.utils.masks import MaskSet, compile_masks
 from mycom.widgets.dialog import ErrorDialog
 from mycom.widgets.file_list import FileList
 from mycom.widgets.path_bar import PathBar
@@ -267,12 +267,15 @@ class FileBrowserPanel(BasePanel):
         if next_name:
             self._file_list.select_by_name(next_name)
 
-    def select_by_mask(self, pattern: str, select: bool) -> None:
+    def select_by_mask(self, masks: MaskSet | str, select: bool) -> None:
         """Add (select=True) or remove (select=False) every entry matching
-        `pattern` (a match_any glob-list) from the selection. `..` is never
-        in `self._entries`, so it can never match."""
+        `masks` (a compiled `MaskSet`, or a mask text compiled here — it may
+        raise `MaskError`). `..` is never in `self._entries`, so it can never
+        match."""
+        if isinstance(masks, str):
+            masks = compile_masks(masks)
         for entry in self._entries:
-            if not match_any(entry.name, pattern):
+            if not masks.matches(entry.name):
                 continue
             if select:
                 self._selected.add(entry.name)

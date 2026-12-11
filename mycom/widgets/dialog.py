@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Generic, TypeVar
 
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Button, Input, Label, ProgressBar
+from textual.widgets import Button, Input, Label, ProgressBar, Static
 from textual.widgets._input import Selection
 
 from mycom.fileops.engine import CancelToken, OpProgress
@@ -69,6 +70,13 @@ class DialogKit(ModalScreen[DialogResult], Generic[DialogResult]):
         width: 1fr;
         height: auto;
         align: center middle;
+    }
+    DialogKit .input-error {
+        width: 1fr;
+        height: auto;
+        color: $dialog-error-fg;
+        background: $dialog-bg;
+        margin: 1 0 0 0;
     }
     DialogKit Button {
         margin: 0 2;
@@ -261,10 +269,23 @@ def _stem_end(name: str) -> int:
 
 
 class InputDialog(DialogKit[str | None]):
-    """Modal text input dialog, built on DialogKit."""
+    """Modal text input dialog, built on DialogKit.
+
+    `validator`, when given, is called with the input text on OK/Enter: it
+    returns an error text (shown under the input, verbatim — e.g. a mask with
+    a caret line under the bad token) or `None`. While there is an error the
+    dialog stays open; editing the input clears it. Without a validator the
+    dialog behaves exactly as before (dismisses with the text).
+    """
 
     def __init__(
-        self, prompt: str, default: str = "", *, select_stem: bool = False, **kwargs
+        self,
+        prompt: str,
+        default: str = "",
+        *,
+        select_stem: bool = False,
+        validator: Callable[[str], str | None] | None = None,
+        **kwargs,
     ) -> None:
         super().__init__(
             message=prompt,
@@ -277,13 +298,41 @@ class InputDialog(DialogKit[str | None]):
         )
         self._default = default
         self._select_stem = select_stem
+        self._validator = validator
 
     def compose_body(self) -> ComposeResult:
         yield Input(value=self._default, id="input")
+        error = Static("", id="input-error", classes="input-error", markup=False)
+        error.display = False
+        yield error
 
     def on_mount(self) -> None:
         if self._select_stem:
             self.query_one("#input", Input).selection = Selection(0, _stem_end(self._default))
+
+    @property
+    def error_text(self) -> str:
+        """The validation error currently shown ("" when there is none)."""
+        error = self.query_one("#input-error", Static)
+        return str(error.content) if error.display else ""
+
+    def on_input_changed(self, event: Input.Changed) -> None:
+        self._show_error("")
+
+    def _show_error(self, text: str) -> None:
+        error = self.query_one("#input-error", Static)
+        error.update(text)
+        error.display = bool(text)
+
+    def _activate(self, button_id: str) -> None:
+        if button_id == "ok" and self._validator is not None:
+            input_widget = self.query_one("#input", Input)
+            problem = self._validator(input_widget.value)
+            if problem:
+                self._show_error(problem)
+                input_widget.focus()
+                return
+        super()._activate(button_id)
 
     def _result_for(self, button_id: str) -> str | None:
         if button_id == "ok":

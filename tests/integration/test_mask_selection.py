@@ -75,3 +75,80 @@ async def test_escape_cancels_without_changing_selection(tmp_path):
         await pilot.pause()
 
         assert app.active_panel.selected_names == frozenset()
+
+
+# --- MC-042: the dialog on the masks engine, inline caret error --------------
+
+
+@pytest.mark.asyncio
+async def test_malformed_mask_shows_caret_error_and_keeps_dialog_open(tmp_path):
+    content_dir = tmp_path / "content"
+    content_dir.mkdir()
+    (content_dir / "a.py").touch()
+    (content_dir / "b.md").touch()
+
+    app = MyComApp()
+    async with app.run_test() as pilot:
+        app.active_panel.navigate_to(content_dir)
+        await pilot.pause()
+
+        await pilot.press("+")
+        await pilot.pause()
+        dialog = app.screen
+        assert isinstance(dialog, InputDialog)
+        dialog.query_one("#input").value = ""
+        await pilot.press("*", ".", "[", "p", "y")
+        await pilot.press("enter")
+        await pilot.pause()
+
+        assert app.screen is dialog  # still open
+        assert dialog.error_text == "*.[py\n  ^\nunterminated '['"
+        assert app.active_panel.selected_names == frozenset()
+
+        # Editing clears the error; a valid mask is then applied.
+        dialog.query_one("#input").value = ""
+        await pilot.pause()
+        assert dialog.error_text == ""
+        await pilot.press("*", ".", "p", "y")
+        await pilot.press("enter")
+        await pilot.pause()
+
+        assert not isinstance(app.screen, InputDialog)
+        assert app.active_panel.selected_names == {"a.py"}
+
+
+@pytest.mark.asyncio
+async def test_exclude_mask_through_the_dialog(tmp_path):
+    content_dir = tmp_path / "content"
+    content_dir.mkdir()
+    for name in ("a.txt", "b.txt", "a.bak", "c.bak"):
+        (content_dir / name).touch()
+
+    app = MyComApp()
+    async with app.run_test() as pilot:
+        app.active_panel.navigate_to(content_dir)
+        await pilot.pause()
+
+        await pilot.press("+")
+        await pilot.pause()
+        app.screen.query_one("#input").value = "*|*.bak"
+        await pilot.press("enter")
+        await pilot.pause()
+
+        assert app.active_panel.selected_names == {"a.txt", "b.txt"}
+
+
+@pytest.mark.asyncio
+async def test_deselect_dialog_also_validates(tmp_path):
+    app = MyComApp()
+    async with app.run_test() as pilot:
+        app.active_panel.navigate_to(tmp_path)
+        await pilot.pause()
+        await pilot.press("-")
+        await pilot.pause()
+        dialog = app.screen
+        dialog.query_one("#input").value = "a|b|c"
+        await pilot.press("enter")
+        await pilot.pause()
+        assert app.screen is dialog
+        assert dialog.error_text.endswith("second '|'")

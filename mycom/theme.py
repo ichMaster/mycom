@@ -39,6 +39,7 @@ DIALOG_BG = "#c0c0c0"
 DIALOG_FG = "#000000"
 DIALOG_INPUT_BG = "#008080"
 DIALOG_INPUT_FG = "#000000"
+DIALOG_ERROR_FG = "#800000"  # FAR's dark red for dialog warnings
 
 # Every themed (foreground, background) pair actually rendered together —
 # the set test_theme.py checks for post-downgrade distinctness.
@@ -53,6 +54,7 @@ FG_BG_PAIRS: tuple[tuple[str, str], ...] = (
     (KEYBAR_LABEL_FG, KEYBAR_LABEL_BG),
     (DIALOG_FG, DIALOG_BG),
     (DIALOG_INPUT_FG, DIALOG_INPUT_BG),
+    (DIALOG_ERROR_FG, DIALOG_BG),
 )
 
 FAR_CLASSIC_THEME = Theme(
@@ -88,5 +90,6 @@ FAR_CLASSIC_THEME = Theme(
         "dialog-fg": DIALOG_FG,
         "dialog-input-bg": DIALOG_INPUT_BG,
         "dialog-input-fg": DIALOG_INPUT_FG,
+        "dialog-error-fg": DIALOG_ERROR_FG,
     },
 )

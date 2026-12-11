@@ -205,3 +205,10 @@ def test_ten_thousand_names_timing_is_reported(capsys):
     with capsys.disabled():
         print(f"\n[masks] 10,000 names x 5 masks: {elapsed_ms:.1f} ms ({hits} hits)")
     assert hits == 5000
+
+
+def test_mask_error_text_for_dialogs():
+    from mycom.utils.masks import mask_error_text
+
+    assert mask_error_text("*.py|test_*") is None
+    assert mask_error_text("*.[py") == "*.[py\n  ^\nunterminated '['"

@@ -65,8 +65,9 @@ Notes:
 
 `FileBrowserPanel._selected: set[str]` (bare filenames) is per-panel: `Ins`/`Space` toggle the
 cursor entry and advance (`..` is never selectable); `+`/`-` open an `InputDialog` prompting for a
-`;`/`,`-separated case-insensitive glob-list (`mycom/utils/masks.py::match_any` — a minimal
-subset of what v1.1's shared masks engine will generalize to) and add/remove every match; `*`
+mask in the shared [mask language](masks.md) (`*.py;*.md|test_*` — includes, an exclude section
+after `|`, classes) and add/remove every match; a malformed mask is shown under the input with a
+caret under the bad token, and the dialog stays open until it is fixed or cancelled; `*`
 inverts. There's no dedicated select-all key — `+` with its pre-filled default pattern `*` and
 `Enter` selects everything. Selection survives sort/view-mode changes and in-place refreshes
 (`refresh_listing()` — e.g. `Ctrl+H`, or after an external command completes), and clears on a

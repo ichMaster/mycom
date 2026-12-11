@@ -42,6 +42,7 @@ from mycom.panels.file_browser import FileBrowserPanel
 from mycom.panels.views import ViewMode
 from mycom.state import PanelState, StateDB
 from mycom.theme import FAR_CLASSIC_THEME
+from mycom.utils.masks import compile_masks, mask_error_text
 from mycom.viewer.screen import ViewerScreen
 from mycom.widgets.command_line import CommandLine
 from mycom.widgets.conflict_dialog import ConflictDialogPolicy
@@ -451,10 +452,14 @@ class MyComApp(App):
 
         def on_dismiss(pattern: str | None) -> None:
             if pattern:
-                panel.select_by_mask(pattern, select)
+                panel.select_by_mask(compile_masks(pattern), select)
 
         self.push_screen(
-            InputDialog(f"{verb} files matching (e.g. *.py;*.md):", default="*"),
+            InputDialog(
+                f"{verb} files matching (e.g. *.py;*.md|test_*):",
+                default="*",
+                validator=mask_error_text,
+            ),
             callback=on_dismiss,
         )
 

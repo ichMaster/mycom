@@ -100,6 +100,16 @@ def compile_masks(text: str, *, case_sensitive: bool = False) -> MaskSet:
     return MaskSet(text=text, includes=includes, excludes=excludes, case_sensitive=case_sensitive)
 
 
+def mask_error_text(text: str) -> str | None:
+    """For dialogs: `None` if `text` compiles, else the text, a caret line
+    under the bad token and the message (three lines)."""
+    try:
+        compile_masks(text)
+    except MaskError as exc:
+        return f"{exc.caret_line()}\n{exc.message}"
+    return None
+
+
 def match_any(name: str, pattern_list: str) -> bool:
     """True if `name` matches the mask text; `False` for a malformed text.
 

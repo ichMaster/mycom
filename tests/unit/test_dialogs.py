@@ -229,3 +229,63 @@ async def test_input_dialog_enter_submits_value():
         await pilot.pause()
         assert result == "foo"
 
+
+
+# --- MC-042: InputDialog's validator hook (contract) ---------------------------
+
+
+@pytest.mark.asyncio
+async def test_input_dialog_validator_keeps_dialog_open_on_error():
+    app = DialogTestApp()
+    async with app.run_test() as pilot:
+        results: list[str | None] = []
+        dialog = InputDialog(
+            "Value:", default="bad", validator=lambda v: "must be good" if v != "good" else None
+        )
+        app.push_screen(dialog, callback=results.append)
+        await pilot.pause()
+        await pilot.press("enter")
+        await pilot.pause()
+        assert app.screen is dialog
+        assert dialog.error_text == "must be good"
+        assert results == []
+
+        dialog.query_one("#input").value = "good"
+        await pilot.pause()
+        assert dialog.error_text == ""
+        await pilot.press("enter")
+        await pilot.pause()
+        assert results == ["good"]
+
+
+@pytest.mark.asyncio
+async def test_input_dialog_validator_is_not_consulted_on_cancel():
+    app = DialogTestApp()
+    async with app.run_test() as pilot:
+        calls: list[str] = []
+        results: list[str | None] = []
+
+        def validator(value: str) -> str | None:
+            calls.append(value)
+            return "never valid"
+
+        app.push_screen(InputDialog("Value:", validator=validator), callback=results.append)
+        await pilot.pause()
+        await pilot.press("escape")
+        await pilot.pause()
+        assert results == [None]
+        assert calls == []
+
+
+@pytest.mark.asyncio
+async def test_input_dialog_without_validator_dismisses_with_text():
+    app = DialogTestApp()
+    async with app.run_test() as pilot:
+        results: list[str | None] = []
+        dialog = InputDialog("Value:", default="*.[py")
+        app.push_screen(dialog, callback=results.append)
+        await pilot.pause()
+        assert dialog.error_text == ""
+        await pilot.press("enter")
+        await pilot.pause()
+        assert results == ["*.[py"]

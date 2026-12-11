@@ -21,9 +21,7 @@ class FileEntry:
     permissions: int
 
 
-def list_directory(
-    path: Path, show_hidden: bool = False, strict: bool = False
-) -> list[FileEntry]:
+def list_directory(path: Path, show_hidden: bool = False, strict: bool = False) -> list[FileEntry]:
     """List directory contents, returning FileEntry objects.
 
     Returns an empty list on errors opening `path` itself rather than raising,

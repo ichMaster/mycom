@@ -228,4 +228,3 @@ async def test_input_dialog_enter_submits_value():
         await pilot.press("enter")
         await pilot.pause()
         assert result == "foo"
-

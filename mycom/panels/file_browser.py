@@ -57,9 +57,7 @@ class FileBrowserPanel(BasePanel):
         self._show_hidden = show_hidden
         self._entries: list[FileEntry] = []
         if sort_field not in SORT_FIELDS:
-            logger.warning(
-                "Unrecognized default_sort %r, falling back to 'name'", sort_field
-            )
+            logger.warning("Unrecognized default_sort %r, falling back to 'name'", sort_field)
             sort_field = "name"
         self._sort_field = sort_field
         self._sort_ascending = sort_ascending
@@ -107,9 +105,7 @@ class FileBrowserPanel(BasePanel):
         silently displaying an empty panel.
         """
         try:
-            entries = list_directory(
-                self._current_path, show_hidden=self._show_hidden, strict=True
-            )
+            entries = list_directory(self._current_path, show_hidden=self._show_hidden, strict=True)
         except OSError as exc:
             self._show_error(f"Cannot open {self._current_path}: {exc.strerror or exc}")
             return

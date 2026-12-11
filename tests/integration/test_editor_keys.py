@@ -65,9 +65,7 @@ async def test_f4_on_oversized_file_redirects_to_viewer(tmp_path):
 
     app = MyComApp()
     async with app.run_test() as pilot:
-        await _open_editor(
-            pilot, app, tmp_path, b"x" * (MAX_EDITABLE_SIZE + 1), name="big.txt"
-        )
+        await _open_editor(pilot, app, tmp_path, b"x" * (MAX_EDITABLE_SIZE + 1), name="big.txt")
         assert isinstance(app.screen, ViewerScreen)
 
 

@@ -308,6 +308,7 @@ def test_execute_move_plan_cross_device_removes_emptied_source_dirs(
     monkeypatch.setattr("mycom.fileops.engine.same_filesystem", lambda a, b: False)
 
     plan = build_plan([src], dest)
+
     def deny_conflict(entry, stat):
         raise AssertionError("no conflicts expected")
 
@@ -332,6 +333,7 @@ def test_execute_move_plan_cross_device_keeps_source_dir_with_skipped_child(
     monkeypatch.setattr("mycom.fileops.engine.same_filesystem", lambda a, b: False)
 
     plan = build_plan([src], dest)
+
     def always_skip(entry, stat):
         return ConflictChoice.SKIP
 

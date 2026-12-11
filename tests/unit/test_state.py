@@ -132,9 +132,7 @@ def test_migration_from_empty_schema_creates_all_tables(tmp_path):
     db = StateDB(db_path)
     tables = {
         row[0]
-        for row in db._conn.execute(
-            "SELECT name FROM sqlite_master WHERE type='table'"
-        ).fetchall()
+        for row in db._conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     }
     assert {
         "schema_version",

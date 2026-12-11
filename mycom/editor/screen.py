@@ -176,8 +176,7 @@ class EditorScreen(Screen[None]):
 
             self.app.push_screen(
                 ConfirmDialog(
-                    f'"{self._path.name}" changed on disk since you opened it. '
-                    "Overwrite anyway?"
+                    f'"{self._path.name}" changed on disk since you opened it. Overwrite anyway?'
                 ),
                 callback=on_confirm,
             )

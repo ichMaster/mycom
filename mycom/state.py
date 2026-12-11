@@ -172,9 +172,7 @@ class StateDB:
     # -- app-level state (hidden toggle, window state, ...) ---------------
 
     def get_app_state(self, key: str, default: str | None = None) -> str | None:
-        row = self._conn.execute(
-            "SELECT value FROM app_state WHERE key = ?", (key,)
-        ).fetchone()
+        row = self._conn.execute("SELECT value FROM app_state WHERE key = ?", (key,)).fetchone()
         return row[0] if row else default
 
     def save_app_state(self, key: str, value: str) -> None:

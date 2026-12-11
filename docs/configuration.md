@@ -27,7 +27,7 @@ ignored.
 
 ## `[llm]`
 
-Not yet used — reserved for the AI command palette (v0.7).
+Not yet used — reserved for the AI command palette (v2.1).
 
 ## `[plugins]`
 

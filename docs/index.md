@@ -58,6 +58,6 @@ actually exists at that point — never what's planned.
 The design lives in the repository's `spec/` folder:
 
 - `spec/mission.md` — what MyCom is and its principles
-- `spec/roadmap.md` — v0/v1 phases with DoD and tests
+- `spec/roadmap.md` — v0/v1/v2 phases with DoD and tests
 - `spec/architecture.md` — components, invariants, package layout
 - `spec/far-spec/` — the FAR-derived feature scope and acceptance criteria

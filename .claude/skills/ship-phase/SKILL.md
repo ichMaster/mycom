@@ -46,7 +46,7 @@ discipline. (For one phase *without* review/docs/release, use `/run-phase` inste
 
 The scope argument accepts four forms:
 
-- **A whole version** — `/ship-phase v0` — every phase in it (v0.1 → v0.2 → … → v0.8), each through
+- **A whole version** — `/ship-phase v0` — every phase in it (v1.1 → v1.2 → … → v1.9), each through
   its six steps incl. its own release; at the end **ask** whether to run the HARDEN sweep; then the
   report to chat.
 - **A single phase** — `/ship-phase v0.2` — steps 0–6 for that phase only (incl. its release). No
@@ -142,7 +142,7 @@ code-review reports, fixes every still-unfixed 🔴 HIGH / 🟠 MEDIUM finding (
 each with a regression test, validated green, one focused commit — updates the reports in place
 ("Fixes applied" + "Architecture impact", which the next phase's RECONCILE reads), refreshes
 README/docs if behavior changed, and, because the scope's phases are already released, ships the
-result as a **`C` patch release** on the scope's latest phase (e.g. `v0.8.1`). Its escape hatch (a
+result as a **`C` patch release** on the scope's latest phase (e.g. `v0.6.1`). Its escape hatch (a
 fix that can't land safely is held with a reason and surfaced) applies unchanged.
 
 ### Step 3: REPORT to chat

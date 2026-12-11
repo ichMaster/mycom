@@ -37,7 +37,8 @@ Built with Python and Textual.
                               save, a modified-close guard, an external-change guard, binary/
                               oversized files redirect to the viewer; Alt+F4 (or config) opens
                               $EDITOR instead
-    AI palette, Claude Code integration — coming in later v0 phases (see spec/roadmap.md)
+    AI palette, Claude Code integration — coming in v2, after the v1 public release
+    (see spec/roadmap.md)
 
 
 ## Requirements
@@ -123,7 +124,7 @@ file operations act on: selection-else-cursor (act on the selection if there is 
 cursor entry).
 
 `F1` (help) is already bound in the keymap registry but has no handler yet — it arrives with the
-AI command palette (v0.7).
+help screen (v1.8).
 
 ### File Operations
 
@@ -254,7 +255,7 @@ max_context_files = 10
 
 `[keybindings]` overrides apply to any action name in the keymap registry (`mycom/keymap.py`),
 not just the four shown above — an override for an unknown action name is ignored. `[llm]` is
-not yet used (arrives with the AI command palette, v0.7).
+not yet used (arrives with the AI command palette, v2.1).
 
 ### Logging
 

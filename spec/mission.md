@@ -38,8 +38,8 @@ The product is 100 % functional without an API key or network. AI is a layer, no
 
 - **Not a FAR port.** No C++ internals, no Windows-era relics: SMB neighborhood browse, screen saver / grabber, secure wipe, OEM plugin compatibility, registry access, NTFS streams are all explicitly out of scope.
 - **Not an IDE and not a terminal multiplexer.** The console surface runs commands and full-screen programs; tmux does the rest.
-- **No plugin marketplace yet.** A public plugin API is a maturity-phase (v2+) topic; v0–v1 ship built-in capability only (archives via stdlib, not plugins).
-- **No Windows first-class support in v0–v1.** POSIX (macOS + Linux) is first-class; Windows is best-effort via conpty and is allowed to lag.
+- **No plugin marketplace yet.** A public plugin API is a maturity-phase (v3+) topic; v0–v2 ship built-in capability only (archives via stdlib, not plugins).
+- **No Windows first-class support in v0–v2.** POSIX (macOS + Linux) is first-class; Windows is best-effort via conpty and is allowed to lag.
 - **Not a general AI chat app.** The AI features exist to manipulate files and run commands in context — not to replace a chat client.
 
 ## Glossary
@@ -56,7 +56,7 @@ The product is 100 % functional without an API key or network. AI is a layer, no
 - **State DB** — the single SQLite database (WAL) holding panel state, histories, and positions; distinct from the user-authored TOML settings file.
 - **LLMClient seam** — the thin interface between the core and the Anthropic SDK; everything AI goes through it, so tests mock it and no paid call ever runs in CI.
 - **AI command palette** — `Ctrl+Space`: natural-language intent → proposed shell command + explanation + danger level, with Run / Edit / Copy / Cancel.
-- **Smart selection** — natural language → a selection predicate ("select all logs older than a week"), via structured outputs (v1).
-- **Chat sidebar** — the context-aware Claude chat pane that knows the current directory, selection, and viewed file (v1).
-- **Claude Code** — Anthropic's CLI coding agent (`claude`); MyCom launches it in the active directory (v0), drives it headlessly (`claude -p`, v1), and embeds it via the Agent SDK (v1).
+- **Smart selection** — natural language → a selection predicate ("select all logs older than a week"), via structured outputs (v2).
+- **Chat sidebar** — the context-aware Claude chat pane that knows the current directory, selection, and viewed file (v2).
+- **Claude Code** — Anthropic's CLI coding agent (`claude`); MyCom launches it in the active directory, drives it headlessly (`claude -p`), and embeds it via the Agent SDK (all v2).
 - **Permission prompt** — the TUI dialog surfacing an embedded agent's tool-use request (edit file, run command) for explicit user approval.

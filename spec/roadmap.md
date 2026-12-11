@@ -1,8 +1,8 @@
 # Roadmap — MyCom
 
-Two versions, built in order: **v0 — MVP** ("it feels like Far" + one wow feature per AI module) → **v1 — first public release** (the features any orthodox-FM user expects, plus the full AI/agent layer). Versions are numbered from 0; phases inside a version are numbered `vA.B` (A = version, B = phase). Each phase lists a **Goal**, a short description, a **Tasks** list, and a **Definition of Done (DoD)**, and ships with the automated tests that encode its DoD (see [architecture.md](architecture.md) §Testing and CI).
+Three versions, built in order: **v0 — MVP** ("it feels like Far") → **v1 — first public release** (the features any orthodox-FM user expects) → **v2 — the AI layer** (command palette, Claude Code launch, context-aware assistant, agent host). Versions are numbered from 0; phases inside a version are numbered `vA.B` (A = version, B = phase). Each phase lists a **Goal**, a short description, a **Tasks** list, and a **Definition of Done (DoD)**, and ships with the automated tests that encode its DoD (see [architecture.md](architecture.md) §Testing and CI).
 
-The scope is not invented here: v0 implements **Phase 0** of the FAR-derived feature scan and v1 implements **Phase 1** — see [far-spec/PYTHON_TUI_PRODUCT_SCOPE.md](far-spec/PYTHON_TUI_PRODUCT_SCOPE.md) (§13 phase scopes) and the per-feature acceptance criteria in [far-spec/PYTHON_TUI_PHASE0_SPEC.md](far-spec/PYTHON_TUI_PHASE0_SPEC.md) (features `F0.x`, referenced below). Maturity features (Phase 2: filters, custom columns, tree/info panels, SFTP, plugin API, AI rename, semantic search, diff review, session manager) are specified in [far-spec/PYTHON_TUI_PHASE2_SPEC.md](far-spec/PYTHON_TUI_PHASE2_SPEC.md) and deliberately kept out of this roadmap until v1 ships.
+The scope is not invented here: v0 implements **Phase 0** of the FAR-derived feature scan without its AI features, v1 implements **Phase 1** without its AI features, and v2 implements the AI features of both (F0.17–F0.19, F1.30–F1.37) — see [far-spec/PYTHON_TUI_PRODUCT_SCOPE.md](far-spec/PYTHON_TUI_PRODUCT_SCOPE.md) (§13 phase scopes) and the per-feature acceptance criteria in [far-spec/PYTHON_TUI_PHASE0_SPEC.md](far-spec/PYTHON_TUI_PHASE0_SPEC.md) (features `F0.x`, referenced below). Maturity features (Phase 2: filters, custom columns, tree/info panels, SFTP, plugin API, AI rename, semantic search, diff review, session manager) are specified in [far-spec/PYTHON_TUI_PHASE2_SPEC.md](far-spec/PYTHON_TUI_PHASE2_SPEC.md) and deliberately kept out of this roadmap until v2 ships.
 
 **Versioning (`A.B.C`).** Roadmap phase `vA.B` → semver `A.B.0`; a post-release fix on that phase bumps `C`. Releases are cut per phase. Never bump the version without explicit confirmation. The pre-pivot release `0.1.0` (old concept) approximately delivers the new v0.1 scope; the v0.1 retrofit below therefore ships as `0.1.1`, and the first fully new phase (v0.2) ships as `0.2.0`.
 
@@ -17,11 +17,11 @@ The scope is not invented here: v0 implements **Phase 0** of the FAR-derived fea
 
 ---
 
-## v0 — MVP: "it feels like Far" + AI palette + Open Claude Code here
+## v0 — MVP: "it feels like Far" ✅
 
-**Progress:** 6 of 8 phases shipped (v0.1–v0.6, latest release `0.6.1`); v0.7 and v0.8 remain.
+**Progress:** complete — 6 of 6 phases shipped (v0.1–v0.6, latest release `0.6.1`).
 
-The bar for v0 is emotional, not just functional: a FAR user sits down and their hands already know what to do. Dual panels with views, sorting and selection; F5/F6/F7/F8 with real progress and conflict handling; a command line with cd-sync that runs vim cleanly; a viewer that opens a 1 GB log instantly; a basic editor with a `$EDITOR` escape hatch; the key bar, the dialog kit, the Far-blue theme; SQLite persistence. Plus the two wow features that define the product: the **AI command palette** (F0.18) and **"Open Claude Code here"** (F0.19). Everything implements the acceptance criteria of `F0.1–F0.19` in the Phase 0 spec. Depends on: nothing — this is the foundation.
+The bar for v0 is emotional, not just functional: a FAR user sits down and their hands already know what to do. Dual panels with views, sorting and selection; F5/F6/F7/F8 with real progress and conflict handling; a command line with cd-sync that runs vim cleanly; a viewer that opens a 1 GB log instantly; a basic editor with a `$EDITOR` escape hatch; the key bar, the dialog kit, the Far-blue theme; SQLite persistence. Everything implements the acceptance criteria of `F0.1–F0.16` in the Phase 0 spec; the Phase 0 AI features — the **AI command palette** (F0.18) and **"Open Claude Code here"** (F0.19), with provider config (F0.17) — moved to v2. Depends on: nothing — this is the foundation.
 
 ### v0.1 — Panel core retrofit ✅
 
@@ -144,53 +144,13 @@ Implements F0.12 (viewer) and F0.13 (editor). The viewer never loads a whole fil
 
 **Tests:** unit — EOL detection/preservation, window paging math, binary detection; integration — view/edit/save round-trips on fixtures (huge file, CRLF, mixed EOL, binary), external-modification guard.
 
-### v0.7 — AI foundation: provider config + command palette
-
-**Status:** ⬜ not started.
-
-**Goal:** the first wow feature — natural language becomes a shell command, never executed without explicit consent — on an AI layer the whole product can trust.
-
-Implements F0.17 (provider config & offline degradation) and F0.18 (AI command palette). Everything goes through the `LLMClient` seam; the app remains fully functional with no key and generates zero network traffic unless AI is invoked.
-
-**Tasks:**
-- [ ] `LLMClient` seam over the Anthropic SDK: streaming, adaptive thinking defaults, model from config (default `claude-opus-5`); mockable; the core never imports the SDK directly.
-- [ ] Credentials: `ANTHROPIC_API_KEY` env → OS keychain (set via in-app command); never plaintext config. Unconfigured AI entry point → one-time setup dialog, not an error.
-- [ ] Offline rule enforced by design: no AI object constructed until first invocation; tcpdump-clean non-AI sessions.
-- [ ] Palette (`Ctrl+Space`): intent input → streamed response with proposed command + one-line explanation + danger level; context sent: OS, shell, CWD, selected file *names*, truncated listing — never file contents in v0.
-- [ ] Danger heuristics: recursive delete, `chmod -R`, `dd`, `sudo`, pipe-to-shell → red flag + explicit extra warning before Run is possible.
-- [ ] Actions: Run (via the v0.5 pipeline) / Edit (insert into command line) / Copy / Cancel; API errors inline, palette stays usable.
-- [ ] Structured output for `{command, explanation, danger}` via `output_config.format`.
-
-**DoD:** the 10-case golden set (list/find/archive/rename/git) produces commands that run correctly in panel context; nothing ever executes without explicit Run; offline invocation degrades to a clear inline error.
-
-**Tests:** unit — danger classifier, context builder (quoting/spaces), structured-output parsing against a mock `LLMClient`; integration — palette flow with mocked streaming (first tokens < 2 s asserted via fake clock); zero paid calls in CI.
-
-### v0.8 — Open Claude Code here
-
-**Status:** ⬜ not started.
-
-**Goal:** the second wow feature — the coding agent one keystroke away from any directory — completing the MVP.
-
-Implements F0.19. The cheapest possible Claude Code integration with immediate value: suspend the TUI, hand the terminal to `claude` in the active panel's directory, resume and refresh when it exits.
-
-**Tasks:**
-- [ ] `Ctrl+K` (and F9-menu entry when menus land in v1): launch `claude` in the active panel dir via suspend/attach; full colors, resize, Ctrl+C owned by `claude`.
-- [ ] On exit: resume TUI, refresh both panels (the agent likely changed files).
-- [ ] Binary discovery on `PATH`; absent → informative install dialog (docs link), no crash, no dead menu item.
-- [ ] Config option: launch in an external terminal instead (macOS Terminal/iTerm, `$TERMINAL` on Linux).
-- [ ] MVP release notes + README refresh: v0 = Phase 0 complete.
-
-**DoD:** a session starts in the correct directory, runs fully interactively, and on exit the panels show the agent's changes without manual refresh; missing binary degrades gracefully; works under tmux and plain terminals on macOS + Linux.
-
-**Tests:** unit — binary discovery, launch-command construction (internal/external); integration — fake `claude` script round-trip (creates a file → panels show it); manual matrix — real `claude` in tmux/plain on macOS + Linux.
-
 ---
 
-## v1 — First public release: the orthodox-FM expectation bar + the full AI layer
+## v1 — First public release: the orthodox-FM expectation bar
 
-**Progress:** 0 of 10 phases shipped; starts after v0 is complete.
+**Progress:** 0 of 9 phases shipped; v0 is complete, so v1.1 is next.
 
-v0 makes it feel like Far; v1 makes it *complete enough to publish*: quick search, highlighting, drives menu, auto-refresh, trash, error recovery, histories, completion, hex/encodings/search/syntax in viewer and editor, find-file, archives, clipboard, menus, themes — and the AI layer grows from one palette into a context-aware assistant (chat sidebar, explain/summarize, smart selection, cost guardrails) and a real agent host (headless runner → Agent SDK embedding with TUI permission prompts). Scope: the Phase 1 column of the product scope (§13). Depends on: all of v0.
+v0 makes it feel like Far; v1 makes it *complete enough to publish*: quick search, highlighting, drives menu, auto-refresh, trash, error recovery, histories, completion, hex/encodings/search/syntax in viewer and editor, find-file, archives, clipboard, menus, themes — and the release itself (v1.9). Scope: the Phase 1 column of the product scope (§13) without the AI features (F1.30–F1.37, now v2). Depends on: all of v0.
 
 ### v1.1 — File masks engine, quick search, highlighting
 
@@ -199,7 +159,7 @@ v0 makes it feel like Far; v1 makes it *complete enough to publish*: quick searc
 **Goal:** the shared masks engine plus the two features that make panels *feel* alive: type-to-jump and color groups.
 
 **Tasks:**
-- [ ] Masks engine (`*.py,*.md|*test*`, exclude part): one implementation reused by selection dialogs, highlighting, find-file, and (v2) filters; documented grammar.
+- [ ] Masks engine (`*.py,*.md|*test*`, exclude part): one implementation reused by selection dialogs, highlighting, find-file, and (v3+) filters; documented grammar.
 - [ ] Quick search: `Alt+letter` type-to-jump within the panel, incremental, `Esc`/navigation clears.
 - [ ] File highlighting groups: config-driven mask/attribute → color (dirs white, executables green, archives magenta, temp brown — FAR defaults shipped as data).
 - [ ] Panel footer completion: free space + directory totals.
@@ -285,7 +245,7 @@ v0 makes it feel like Far; v1 makes it *complete enough to publish*: quick searc
 **Tasks:**
 - [ ] Find file dialog: masks (v1.1 engine), start dir, subdirs toggle, optional content substring/regex.
 - [ ] Content search: delegate to `ripgrep` when present (encoding-aware fallback in Python otherwise).
-- [ ] Results list: navigate → jump panel to file; foundation shaped for a v2 temp panel.
+- [ ] Results list: navigate → jump panel to file; foundation shaped for a v3+ temp panel.
 - [ ] Async with live count + cancel.
 
 **DoD:** finding `*.py` containing a pattern across a large tree streams results with a responsive cancel; jump lands the panel on the hit.
@@ -317,13 +277,79 @@ v0 makes it feel like Far; v1 makes it *complete enough to publish*: quick searc
 **Tasks:**
 - [ ] F9 menu bar + popup menus (dialog-kit based): every feature reachable through menus, generated from the same command registry as keys (labels show shortcuts).
 - [ ] Theme system: themes as data files; ship "Far classic blue" (default) + one dark and one light-terminal-safe alternative; live switch; 256-color audit.
-- [ ] Help screen (`F1`): generated keymap reference (full help system stays v2).
+- [ ] Help screen (`F1`): generated keymap reference (full help system stays v3+).
 
 **DoD:** every roadmap feature is reachable via F9; switching themes recolors the whole app live with zero hard-coded colors remaining (audited).
 
 **Tests:** unit — menu generation from the registry (drift impossible), theme file parsing/fallback; integration — menu navigation key flows.
 
-### v1.9 — AI II: chat sidebar, explain/summarize, smart selection, guardrails
+### v1.9 — Public release
+
+**Status:** ⬜ not started.
+
+**Goal:** package and publish the complete orthodox file manager — the first public release.
+
+Release engineering, formerly the last task of the agent-embedding phase, is its own phase since the AI layer moved to v2: the first public release ships the complete file manager, and v2 phases ship as updates to the published package. Implements the Phase 1 exit gate of the PHASE1 spec, minus its AI items, which move to v2.
+
+**Tasks:**
+- [ ] Packaging: PyPI (wheel + sdist), install path via `pipx` and `uv tool install mycom`, Homebrew formula.
+- [ ] Logging framework, full F1.27 criteria (rotation, subsystem loggers, crash handler with report file, `--log-level` flag); the AI prompt/key redaction part is verified in v2.1.
+- [ ] Exit gate: no P0 regressions; at least 3 external testers on the daily-driver workflow; clean run with no network.
+- [ ] Release notes (including the F1.7 trash-default change and Windows limitations) + README + docs site refresh → **first public release**.
+
+**DoD:** `uv tool install mycom` and `pipx install mycom` work on a clean macOS and Linux machine; the Homebrew formula installs and runs; the exit-gate checklist is complete.
+
+**Tests:** unit — F1.27 log rotation and crash-report writer; integration — install from the built wheel into a clean virtualenv and start the app headless; manual — clean-machine install on macOS + Linux, external tester sessions.
+
+---
+
+## v2 — The AI layer: command palette, Claude Code, context-aware assistant, agent host
+
+**Progress:** 0 of 4 phases shipped; starts after v1 is complete.
+
+The two modules that make MyCom more than a FAR heir, built on the complete file manager: natural language → shell command (palette), the coding agent one keystroke away, then a context-aware assistant (chat sidebar, explain/summarize, smart selection, cost guardrails) and a real agent host (headless runner → Agent SDK embedding with TUI permission prompts). Scope: the AI features of Phase 0 (F0.17–F0.19) and Phase 1 (F1.30–F1.37). Depends on: v0; v1 for the F9 menus (v1.8), the FS watchers (v1.2), and the masks engine (v1.1). Moved here from v0/v1 by decision on 2026-12-11: v2.1 was v0.7, v2.2 was v0.8, v2.3 was v1.9, v2.4 was v1.10 (its release-engineering task is now v1.9).
+
+### v2.1 — AI foundation: provider config + command palette
+
+**Status:** ⬜ not started.
+
+**Goal:** the first AI feature — natural language becomes a shell command, never executed without explicit consent — on an AI layer the whole product can trust.
+
+Implements F0.17 (provider config & offline degradation) and F0.18 (AI command palette). Everything goes through the `LLMClient` seam; the app remains fully functional with no key and generates zero network traffic unless AI is invoked.
+
+**Tasks:**
+- [ ] `LLMClient` seam over the Anthropic SDK: streaming, adaptive thinking defaults, model from config (default `claude-opus-5`); mockable; the core never imports the SDK directly.
+- [ ] Credentials: `ANTHROPIC_API_KEY` env → OS keychain (set via in-app command); never plaintext config. Unconfigured AI entry point → one-time setup dialog, not an error.
+- [ ] Offline rule enforced by design: no AI object constructed until first invocation; tcpdump-clean non-AI sessions.
+- [ ] Palette (`Ctrl+Space`): intent input → streamed response with proposed command + one-line explanation + danger level; context sent: OS, shell, CWD, selected file *names*, truncated listing — never file contents in v2.1 (the v2.3 sidebar reads contents on demand).
+- [ ] Danger heuristics: recursive delete, `chmod -R`, `dd`, `sudo`, pipe-to-shell → red flag + explicit extra warning before Run is possible.
+- [ ] Actions: Run (via the v0.5 pipeline) / Edit (insert into command line) / Copy / Cancel; API errors inline, palette stays usable.
+- [ ] Structured output for `{command, explanation, danger}` via `output_config.format`.
+
+**DoD:** the 10-case golden set (list/find/archive/rename/git) produces commands that run correctly in panel context; nothing ever executes without explicit Run; offline invocation degrades to a clear inline error.
+
+**Tests:** unit — danger classifier, context builder (quoting/spaces), structured-output parsing against a mock `LLMClient`; integration — palette flow with mocked streaming (first tokens < 2 s asserted via fake clock); zero paid calls in CI.
+
+### v2.2 — Open Claude Code here
+
+**Status:** ⬜ not started.
+
+**Goal:** the second AI feature — the coding agent one keystroke away from any directory.
+
+Implements F0.19. The cheapest possible Claude Code integration with immediate value: suspend the TUI, hand the terminal to `claude` in the active panel's directory, resume and refresh when it exits.
+
+**Tasks:**
+- [ ] `Ctrl+K` and an F9-menu entry (menus exist since v1.8): launch `claude` in the active panel dir via suspend/attach; full colors, resize, Ctrl+C owned by `claude`.
+- [ ] On exit: resume TUI, refresh both panels (the agent likely changed files).
+- [ ] Binary discovery on `PATH`; absent → informative install dialog (docs link), no crash, no dead menu item.
+- [ ] Config option: launch in an external terminal instead (macOS Terminal/iTerm, `$TERMINAL` on Linux).
+- [ ] Release notes + README refresh: all Phase 0 features (F0.1–F0.19) are now shipped.
+
+**DoD:** a session starts in the correct directory, runs fully interactively, and on exit the panels show the agent's changes without manual refresh; missing binary degrades gracefully; works under tmux and plain terminals on macOS + Linux.
+
+**Tests:** unit — binary discovery, launch-command construction (internal/external); integration — fake `claude` script round-trip (creates a file → panels show it); manual matrix — real `claude` in tmux/plain on macOS + Linux.
+
+### v2.3 — AI II: chat sidebar, explain/summarize, smart selection, guardrails
 
 **Status:** ⬜ not started.
 
@@ -332,7 +358,7 @@ v0 makes it feel like Far; v1 makes it *complete enough to publish*: quick searc
 **Tasks:**
 - [ ] Chat sidebar: a toggleable pane with streamed conversation; context = current dir, selection, viewed file (names + on-demand contents with size caps); prompt caching for the static context prefix.
 - [ ] Explain/summarize: from panel (`file/dir`) or viewer (current file) → streamed into a viewer pane.
-- [ ] Smart selection: natural language → structured-output selection predicate (masks + size/date ranges) previewed before applying; applies through the v0.3 selection model.
+- [ ] Smart selection: natural language → structured-output selection predicate (v1.1 masks + size/date ranges) previewed before applying; applies through the v0.3 selection model.
 - [ ] Cost guardrails: `count_tokens` preflight for large contexts, per-session token budget with a visible meter, hard stop + dialog at the cap.
 - [ ] All features honor the offline rule and the `LLMClient` seam.
 
@@ -340,26 +366,26 @@ v0 makes it feel like Far; v1 makes it *complete enough to publish*: quick searc
 
 **Tests:** unit — predicate schema validation/compilation, budget accounting, context assembly caps; integration — sidebar and smart-selection flows against a mock streaming client; zero paid CI calls.
 
-### v1.10 — Claude Code II: headless runner and Agent SDK embedding
+### v2.4 — Claude Code II: headless runner and Agent SDK embedding
 
 **Status:** ⬜ not started.
 
-**Goal:** from "open a terminal for the agent" to "the agent is a first-class citizen of the file manager" — this phase is the public release.
+**Goal:** from "open a terminal for the agent" to "the agent is a first-class citizen of the file manager" — this phase completes the AI layer.
 
 **Tasks:**
 - [ ] Headless runner: `claude -p "<task>"` on the selection/cwd with `--output-format stream-json`; live progress rendered in a task pane; result into viewer; cancel kills the process group.
 - [ ] Agent SDK embedding (`claude-agent-sdk`): prompt box → agent session working in the active dir; streamed transcript pane (assistant text, tool calls, results).
 - [ ] Permission prompts: SDK permission callbacks surfaced as dialog-kit TUI dialogs (allow / deny with message), honoring the confirm-before-run principle; per-session "always allow" scoping.
 - [ ] Context passing: selected files / panel state injected into the session prompt.
-- [ ] Panels auto-refresh (v1.2 watchers) as the agent edits — the live-diff review pane itself stays v2.
-- [ ] Release engineering: PyPI packaging, `pipx`/`uv tool` install path, README + docs site refresh → **first public release**.
+- [ ] Panels auto-refresh (v1.2 watchers) as the agent edits — the live-diff review pane itself stays v3+.
+- [ ] Release notes + README + docs site refresh: the AI layer is complete (Phase 1 AI features F1.30–F1.37 shipped).
 
-**DoD:** a headless task streams progress and lands its output in the viewer; an embedded session edits files only after TUI approval, with panels refreshing live; `uv tool install mycom` works on a clean machine.
+**DoD:** a headless task streams progress and lands its output in the viewer; an embedded session edits files only after TUI approval, with panels refreshing live.
 
 **Tests:** unit — stream-json parser, permission-callback bridging, context injection; integration — scripted SDK session with a mock transport exercising the full approve/deny matrix; manual — real end-to-end agent session on macOS + Linux.
 
 ---
 
-## Future (v2+, not scheduled)
+## Future (v3+, not scheduled)
 
 Held in [far-spec/PYTHON_TUI_PHASE2_SPEC.md](far-spec/PYTHON_TUI_PHASE2_SPEC.md) with full acceptance criteria, deliberately out of this roadmap: panel filters, extended sorting, custom columns, tree/info panels, window stack (F12), settings UI, keybinding editor, folder/file compare, temp panel, SFTP panel, background operation queue, plugin API — and the AI maturity set: AI rename, editor AI actions, semantic search, the diff review pane, and the agent session manager. Opportunistic ideas (sort groups, xlat, process panel, Python user-snippets, localization beyond en/uk, an MCP server exposing panel state) live in the product scope §13.

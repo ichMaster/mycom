@@ -12,6 +12,7 @@ nav:
   - Home: index.md
   - Key Bindings: keybindings.md
   - Configuration: configuration.md
+  - File masks: masks.md
 
 markdown_extensions:
   - admonition

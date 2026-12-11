@@ -26,7 +26,7 @@ the offending token.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 
 _SEPARATORS = ";,"
@@ -56,12 +56,29 @@ class _Mask:
 
 @dataclass(frozen=True)
 class MaskSet:
-    """A compiled mask text: a reusable predicate over names (and relative paths)."""
+    """A compiled mask text: a reusable predicate over names (and relative paths).
+
+    `includes`/`excludes` keep the individual masks; matching uses one combined
+    regex per (section, name-or-path) built at compile time.
+    """
 
     text: str
     includes: tuple[_Mask, ...]
     excludes: tuple[_Mask, ...]
     case_sensitive: bool = False
+    _inc_name: re.Pattern[str] | None = field(default=None, repr=False, compare=False)
+    _inc_path: re.Pattern[str] | None = field(default=None, repr=False, compare=False)
+    _exc_name: re.Pattern[str] | None = field(default=None, repr=False, compare=False)
+    _exc_path: re.Pattern[str] | None = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        for attr, masks, is_path in (
+            ("_inc_name", self.includes, False),
+            ("_inc_path", self.includes, True),
+            ("_exc_name", self.excludes, False),
+            ("_exc_path", self.excludes, True),
+        ):
+            object.__setattr__(self, attr, _combine(m for m in masks if m.is_path is is_path))
 
     @property
     def is_empty(self) -> bool:
@@ -77,13 +94,20 @@ class MaskSet:
             name = name.casefold()
             relpath = relpath.casefold() if relpath is not None else None
         path = relpath if relpath is not None else name
-        if not any(_hit(m, name, path) for m in self.includes):
+        if not (_full(self._inc_name, name) or _full(self._inc_path, path)):
             return False
-        return not any(_hit(m, name, path) for m in self.excludes)
+        return not (_full(self._exc_name, name) or _full(self._exc_path, path))
 
 
-def _hit(mask: _Mask, name: str, path: str) -> bool:
-    return mask.regex.fullmatch(path if mask.is_path else name) is not None
+def _combine(masks) -> re.Pattern[str] | None:
+    patterns = [m.regex.pattern for m in masks]
+    if not patterns:
+        return None
+    return re.compile("|".join(f"(?:{p})" for p in patterns), re.DOTALL)
+
+
+def _full(regex: re.Pattern[str] | None, text: str) -> bool:
+    return regex is not None and regex.fullmatch(text) is not None
 
 
 @lru_cache(maxsize=256)

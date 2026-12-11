@@ -292,3 +292,22 @@ def test_reversed_range_in_a_user_rule_falls_back_instead_of_crashing(tmp_path):
     rules = load_rules(path)
     assert rules.source == "shipped"
     assert "bad character range" in rules.notice
+
+
+def test_resolve_computes_entry_attributes_once_per_entry(monkeypatch):
+    """Code review v1.1, finding 2: they were rebuilt for every rule."""
+    import mycom.panels.highlight as highlight
+
+    calls = 0
+    real = highlight.entry_attributes
+
+    def counting(entry):
+        nonlocal calls
+        calls += 1
+        return real(entry)
+
+    monkeypatch.setattr(highlight, "entry_attributes", counting)
+    entries = [_entry(f"plain{i}.txt") for i in range(100)]  # no rule matches: all 6 tried
+    for entry in entries:
+        assert SHIPPED.resolve(entry) is None
+    assert calls == len(entries)

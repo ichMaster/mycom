@@ -49,13 +49,21 @@ class HighlightRule:
     hidden: bool | None = None
     broken_link: bool | None = None
 
-    def matches(self, entry: FileEntry) -> bool:
-        actual = entry_attributes(entry)
-        for predicate in _PREDICATES:
-            wanted = getattr(self, predicate)
-            if wanted is not None and actual[predicate] is not wanted:
+    def __post_init__(self) -> None:
+        checks = tuple(
+            (key, getattr(self, key)) for key in _PREDICATES if getattr(self, key) is not None
+        )
+        object.__setattr__(self, "_checks", checks)
+        object.__setattr__(self, "_any_name", self.masks.text.strip() == "*")
+
+    def matches(self, entry: FileEntry, attributes: dict[str, bool] | None = None) -> bool:
+        """`attributes` (from `entry_attributes`) can be passed in so a rule set
+        computes them once per entry, not once per rule."""
+        actual = attributes if attributes is not None else entry_attributes(entry)
+        for key, wanted in self._checks:
+            if actual[key] is not wanted:
                 return False
-        return self.masks.matches(entry.name)
+        return self._any_name or self.masks.matches(entry.name)
 
 
 @dataclass(frozen=True)
@@ -69,8 +77,11 @@ class RuleSet:
 
     def resolve(self, entry: FileEntry) -> tuple[str, str] | None:
         """The (normal, selected) theme keys of the first matching rule, or `None`."""
+        if not self.rules:
+            return None
+        attributes = entry_attributes(entry)
         for rule in self.rules:
-            if rule.matches(entry):
+            if rule.matches(entry, attributes):
                 return rule.normal, rule.selected
         return None
 

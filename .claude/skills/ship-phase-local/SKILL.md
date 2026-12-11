@@ -70,7 +70,13 @@ discipline. (For one phase *without* review/docs/release, use `/run-phase-local`
    - **A list with gaps is legitimate but flag it:** if the list skips phases that are not yet
      released, warn that later phases may depend on the skipped ones and get one confirmation.
 2. Confirm we are on the working branch and the tree is clean; establish a **green baseline**
-   (`pytest` + `ruff check`). Never start on a red suite — fix a clear flake first or surface it.
+   (`uv run pytest` + `uv run ruff check`). Never start on a red suite — fix a clear flake first or
+   surface it. Run every tool through uv, from the project's environment: `uv run pytest`, `uv run ruff check`,
+   `uv run --group docs mkdocs build --strict`. A bare `pytest` may be a global one without the
+   project's dependencies (a cloud VM has one). In a cloud session the SessionStart hook
+   (`.claude/hooks/cloud-setup.sh`) has already run `uv sync --all-groups`. The full suite takes
+   about 2.5 minutes, longer than the default 2-minute command timeout of a cloud session: run it
+   with a 10-minute Bash timeout (600000 ms).
 3. **Skip already-shipped phases.** A phase is shipped if its release tag `vA.B.0` exists (v0.1:
    `v0.1.1`) **or** `RELEASE.txt` has its `Version A.B.0` block — in a cloud session tags are never
    pushed and may be missing, the file is always there. A phase partially done (issues file or
@@ -110,12 +116,16 @@ fully).
    - **`README.md`**: features, key bindings, usage, install — only what now really works. (The
      version string itself is bumped by `release-version-local` in the next step.)
    - **`docs/`**: `docs/` documents the **actual implemented code** — add or refresh the pages for
-     this phase's functionality (and `mkdocs.yml` nav), verify `mkdocs build --strict` passes.
-   - **`spec/roadmap.md`** — mark the phase shipped: append ` ✅` to its `### vA.B` heading; set its
-     `**Status:**` line to ``✅ shipped as `A.B.0` (YYYY-MM-DD) — [issues](roadmap/implementation/vA.B-issues.md) · [execution report](roadmap/implementation/vA.B-execution-report.md) · [code review](roadmap/implementation/vA.B-code-review.md).``;
-     tick its task checkboxes `[x]` (add a short italic note to a task that was only partly done
-     or finished elsewhere); update the version's `**Progress:**` line. Update only English
-     documents — the Ukrainian copies in `spec/history/` are an archive.
+     this phase's functionality (and `mkdocs.yml` nav), verify `uv run --group docs mkdocs build --strict` passes.
+   - **`spec/roadmap.md`** — mark the phase completed, in three places:
+     - the phase's `**Status:**` line becomes ``✅ completed — released `vA.B.0` on YYYY-MM-DD. Records: [issues](roadmap/implementation/vA.B-issues.md) · [execution report](roadmap/implementation/vA.B-execution-report.md) · [code review](roadmap/implementation/vA.B-code-review.md).``
+       (add a sentence after it for a task that was only partly done or finished elsewhere);
+     - the phase's row in the `## Status` table becomes `✅ completed` with the release
+       `` `vA.B.0` (YYYY-MM-DD) ``;
+     - the text above that table names what is now built, the latest release and the next phase.
+
+     Tasks stay plain bullets; headings get no marker. Wrap at about 115 columns. Update only
+     English documents — the Ukrainian copies in `spec/history/` are an archive.
    - Commit as a `docs:` commit. If the phase changed nothing user-visible, still commit the roadmap
      status, and say so in the report.
 6. **`release-version-local A.B.0`** → bump `VERSION`/`README.md`/`pyproject.toml`/`uv.lock`/

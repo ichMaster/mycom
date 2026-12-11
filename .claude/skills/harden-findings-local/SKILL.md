@@ -29,8 +29,8 @@ the scope boundary.)
 
 ### Step 0: Baseline and the finding list
 
-1. Confirm the working branch and a clean tree; establish a **green baseline** (`pytest` +
-   `ruff check`). Never harden on a red suite — fix a clear flake first (own commit) or surface it.
+1. Confirm the working branch and a clean tree; establish a **green baseline** (`uv run pytest` +
+   `uv run ruff check`; always through `uv run`, see `/ship-phase-local` Step 0). Never harden on a red suite — fix a clear flake first (own commit) or surface it.
 2. **Collect** the code-review reports: `spec/roadmap/implementation/*code-review*.md`, filtered by
    `scope` if given.
 3. **Select** every finding with severity **🔴 HIGH or 🟠 MEDIUM** whose **Status is not FIXED**
@@ -47,7 +47,7 @@ For each finding in order:
    finding, one change.
 2. **Add a regression test that would have caught the bug.** The **LLM is always mocked** (the
    `LLMClient` seam) and the `claude` binary is faked — no paid or networked call.
-3. **Validate:** `pytest` (green, deterministic) + `ruff check`. Only commit code that passes.
+3. **Validate:** `uv run pytest` (green, deterministic) + `uv run ruff check`. Only commit code that passes.
 4. **Commit** one focused change referencing the finding (`fix(<area>): … (code review vA.B, finding N)`), with
    the `Co-Authored-By` trailer. A **seam change** carries its `spec/architecture.md` update **and**
    contract test in the same commit. Do not push.

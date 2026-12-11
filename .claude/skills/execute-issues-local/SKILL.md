@@ -98,14 +98,21 @@ in `spec/mission.md`. Route by component and honor its invariants
 
 #### 2d. Validate
 
-1. **Tests:** `pytest` (unit + contract tests pinning the seams + Pilot-driven integration tests —
-   keyboard flows, not direct method calls).
-2. **Lint:** `ruff check {changed paths}` (and `ruff format --check` if configured).
-3. **Syntax/import:** `python3 -m py_compile {changed_py_files}` and an import check for changed
-   modules.
+1. **Tests:** `uv run pytest` (unit + contract tests pinning the seams + Pilot-driven integration
+   tests — keyboard flows, not direct method calls).
+2. **Lint:** `uv run ruff check {changed paths}` (and `uv run ruff format --check` if configured).
+3. **Syntax/import:** `uv run python -m py_compile {changed_py_files}` and an import check for
+   changed modules.
 4. **Contract consistency:** the touched seams match `spec/architecture.md` and their contract tests.
 5. **Acceptance criteria:** go through each criterion from the issue and verify against the phase
    DoD in `spec/roadmap.md` (and the referenced far-spec F-items).
+
+Run every tool through uv, from the project's environment: `uv run pytest`, `uv run ruff check`,
+`uv run --group docs mkdocs build --strict`. A bare `pytest` may be a global one without the
+project's dependencies (a cloud VM has one). In a cloud session the SessionStart hook
+(`.claude/hooks/cloud-setup.sh`) has already run `uv sync --all-groups`. The full suite takes
+about 2.5 minutes, longer than the default 2-minute command timeout of a cloud session: run it
+with a 10-minute Bash timeout (600000 ms).
 
 Record pass/fail for each check. **Tests are part of the work.** No paid or networked calls in
 validation/CI: mock the `LLMClient` seam, fake the `claude` binary; filesystem behavior runs on

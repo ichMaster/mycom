@@ -262,7 +262,7 @@ acceptance criteria of its `F0.x` / `F1.x` section in the far-spec files.
 - [ ] F1.2 — File highlighting by mask/attributes (color groups)
 - [ ] F1.5 — Free space / totals in panel footer
 
-### v1.2 — Drives, auto-refresh, clipboard, mouse (1.2.0)
+### v1.2 — Locations menu, auto-refresh, clipboard, mouse (1.2.0)
 - [ ] F1.4 — Drives / locations menu (Alt+F1/F2)
 - [ ] F1.6 — Auto-refresh on FS change
 - [ ] F1.26 — System clipboard (copy names/paths/file contents)
@@ -300,7 +300,7 @@ acceptance criteria of its `F0.x` / `F1.x` section in the far-spec files.
 - [ ] F1.29 — Archive create/extract operations
 - [ ] F1.13 — Enter on `.zip` → archive panel association *(deferred criterion from v1.4)*
 
-### v1.8 — Menus and theming (1.8.0)
+### v1.8 — Menus, themes, help (1.8.0)
 - [ ] F1.24 — Menus (F9 menu bar, popup menus)
 - [ ] F1.23 — Color scheme / theming (Far classic, Dark modern, Light; F9 → Options → Theme picker)
 - [ ] F2.15 — Built-in help system (F1) — keymap reference *(partial; full help: v3+)*

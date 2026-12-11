@@ -33,7 +33,8 @@ forward without flagging it.
 1. Resolve `target`: a phase (`vA.B`), a version (`vA`), a component name, or — with no argument —
    the **current branch** (the whole codebase).
 2. Confirm we are on the working branch and the tree is clean.
-3. **Establish a green baseline** — run `pytest` + `ruff check`. If the suite is **red or flaky**,
+3. **Establish a green baseline** — run `uv run pytest` + `uv run ruff check` (always through
+   `uv run`, so the project's environment is used — also in a cloud session). If the suite is **red or flaky**,
    say so: a review on a red baseline is unreliable. Fix a clear flake first (small, focused, its own
    commit) or surface it and ask before continuing. **Never review or fix on top of a red suite.**
 
@@ -99,7 +100,7 @@ For each **FIX NOW** finding, in criticality order:
    cancelled-mid-tree tmpfs test, a keymap finding gets a Pilot key-press test, …). The **LLM is
    always mocked** (the `LLMClient` seam) and the `claude` binary is faked — no paid or networked
    call in any test.
-3. **Validate:** `pytest` (green, deterministic) + `ruff check`. Only commit code that passes.
+3. **Validate:** `uv run pytest` (green, deterministic) + `uv run ruff check`. Only commit code that passes.
 4. **Commit** one focused change per finding, referencing the finding number
    (`fix(<area>): … (code review vA.B, finding N)`), with the `Co-Authored-By` trailer. Never
    write `#N` in a commit message: on GitHub `#N` links the commit to issue N, and `Fixes #N`

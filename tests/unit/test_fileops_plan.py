@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import stat
 from pathlib import Path
 
-from mycom.fileops.plan import build_delete_plan, build_plan, path_contains
+from mycom.fileops.plan import build_delete_plan, build_plan, is_readonly, path_contains
 
 
 def test_build_plan_mixed_tree_counts_bytes_and_files(tmp_path: Path) -> None:
@@ -93,3 +94,18 @@ def test_path_contains_self_and_descendant(tmp_path: Path) -> None:
     assert path_contains(parent, child) is True
     assert path_contains(parent, sibling) is False
     assert path_contains(child, parent) is False
+
+
+def test_is_readonly_follows_the_mode_write_bits(tmp_path: Path) -> None:
+    # Holds as root too: root's os.access() reports every file as writable,
+    # so the read-only prompt on delete must come from the mode bits.
+    ro = tmp_path / "ro.txt"
+    ro.write_bytes(b"x")
+    ro.chmod(stat.S_IREAD)
+    rw = tmp_path / "rw.txt"
+    rw.write_bytes(b"x")
+    try:
+        assert is_readonly(ro) is True
+        assert is_readonly(rw) is False
+    finally:
+        ro.chmod(stat.S_IREAD | stat.S_IWRITE)

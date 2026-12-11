@@ -32,6 +32,7 @@ from mycom.fileops import (
     execute_delete_plan,
     execute_move_plan,
     execute_plan,
+    is_readonly,
     path_contains,
     same_filesystem,
 )
@@ -824,7 +825,7 @@ class MyComApp(App):
             except OSError as exc:
                 self._show_operation_error(None, f"Cannot delete: {exc}")
                 return
-            readonly = [e for e in plan.entries if not e.is_dir and not os.access(e.src, os.W_OK)]
+            readonly = [e for e in plan.entries if not e.is_dir and is_readonly(e.src)]
             self._confirm_next_readonly(panel, plan, readonly, set(), next_name)
             return
         dir_path = remaining_dirs[0]

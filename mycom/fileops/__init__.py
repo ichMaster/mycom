@@ -19,7 +19,14 @@ from mycom.fileops.engine import (
     move_entry,
     same_filesystem,
 )
-from mycom.fileops.plan import OpPlan, PlanEntry, build_delete_plan, build_plan, path_contains
+from mycom.fileops.plan import (
+    OpPlan,
+    PlanEntry,
+    build_delete_plan,
+    build_plan,
+    is_readonly,
+    path_contains,
+)
 from mycom.fileops.policy import ConflictAnswer, ConflictChoice, ConflictPolicy
 
 __all__ = [
@@ -40,6 +47,7 @@ __all__ = [
     "execute_delete_plan",
     "execute_move_plan",
     "execute_plan",
+    "is_readonly",
     "move_entry",
     "path_contains",
     "same_filesystem",

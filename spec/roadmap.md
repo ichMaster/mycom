@@ -1,12 +1,33 @@
 # Roadmap — MyCom
 
-Three versions, built in order: **v0 — MVP** ("it feels like Far") → **v1 — first public release** (the features any orthodox-FM user expects) → **v2 — the AI layer** (command palette, Claude Code launch, context-aware assistant, agent host). Versions are numbered from 0; phases inside a version are numbered `vA.B` (A = version, B = phase). Each phase lists a **Goal**, a short description, a **Tasks** list, and a **Definition of Done (DoD)**, and ships with the automated tests that encode its DoD (see [architecture.md](architecture.md) §Testing and CI).
+Three versions, built in order: **v0 — MVP** ("it feels like Far") → **v1 — first public release** (the features
+any orthodox-FM user expects) → **v2 — the AI layer** (command palette, Claude Code launch, context-aware
+assistant, agent host). The AI layer is built after the complete file manager, and the first public release ships
+without it (decided 2026-12-11, [feature-coverage.md](feature-coverage.md) Part 3 #12). Each phase lists its
+**Status**, a **Goal**, a short description, **Tasks**, a **Definition of Done (DoD)** and its **Tests**, and ships
+with the automated tests that encode its DoD (see [architecture.md](architecture.md) §Testing and CI).
 
-The scope is not invented here: v0 implements **Phase 0** of the FAR-derived feature scan without its AI features, v1 implements **Phase 1** without its AI features, and v2 implements the AI features of both (F0.17–F0.19, F1.30–F1.37) — see [far-spec/PYTHON_TUI_PRODUCT_SCOPE.md](far-spec/PYTHON_TUI_PRODUCT_SCOPE.md) (§13 phase scopes) and the per-feature acceptance criteria in [far-spec/PYTHON_TUI_PHASE0_SPEC.md](far-spec/PYTHON_TUI_PHASE0_SPEC.md) (features `F0.x`, referenced below). Maturity features (Phase 2: filters, custom columns, tree/info panels, SFTP, plugin API, AI rename, semantic search, diff review, session manager) are specified in [far-spec/PYTHON_TUI_PHASE2_SPEC.md](far-spec/PYTHON_TUI_PHASE2_SPEC.md) and deliberately kept out of this roadmap until v2 ships.
+The scope is not invented here: v0 implements **Phase 0** of the FAR-derived feature scan without its AI features,
+v1 implements **Phase 1** without its AI features, and v2 implements the AI features of both (F0.17–F0.19,
+F1.30–F1.37) — see [far-spec/PYTHON_TUI_PRODUCT_SCOPE.md](far-spec/PYTHON_TUI_PRODUCT_SCOPE.md) (§13 phase scopes)
+and the per-feature acceptance criteria in [far-spec/PYTHON_TUI_PHASE0_SPEC.md](far-spec/PYTHON_TUI_PHASE0_SPEC.md)
+(features `F0.x`) and [far-spec/PYTHON_TUI_PHASE1_SPEC.md](far-spec/PYTHON_TUI_PHASE1_SPEC.md) (features `F1.x`).
+Maturity features (Phase 2: filters, custom columns, tree/info panels, SFTP, plugin API, AI rename, semantic
+search, diff review, session manager) are specified in
+[far-spec/PYTHON_TUI_PHASE2_SPEC.md](far-spec/PYTHON_TUI_PHASE2_SPEC.md) and deliberately kept out of this roadmap
+until v2 ships.
 
-**Versioning (`A.B.C`).** Roadmap phase `vA.B` → semver `A.B.0`; a post-release fix on that phase bumps `C`. Releases are cut per phase. Never bump the version without explicit confirmation. The pre-pivot release `0.1.0` (old concept) approximately delivers the new v0.1 scope; the v0.1 retrofit below therefore ships as `0.1.1`, and the first fully new phase (v0.2) ships as `0.2.0`.
+**Versioning (`A.B.C`).** `A` = roadmap version (v0→0, v1→1, v2→2), `B` = phase within it, `C` = a post-release fix
+on that phase. Roadmap phase `vA.B` → release `A.B.0`, tag `vA.B.0`; a fix after it bumps `C`. Releases are cut per
+phase. Never bump a version without explicit confirmation; invoking `/release-version`, `/release-version-local`,
+`/ship-phase`, `/ship-phase-local`, `/harden-findings --release` or `/harden-findings-local --release` is that
+confirmation. The pre-pivot release `0.1.0` (old concept) approximately delivered the new v0.1 scope; the v0.1
+retrofit therefore shipped as `0.1.1`, and the first fully new phase (v0.2) as `0.2.0`.
 
-**Status markers.** A phase marked ✅ has a release tag; ⬜ means not started. Tasks are checkboxes: `[x]` done, `[ ]` open.
+Some DoD items need a real terminal, a real Claude account or other people: those are **Manual (owner)** checks.
+The owner performs or confirms them, and only then do they count as passed. Everything automated runs headless
+through Textual's Pilot in temporary directories, with the LLM client mocked and the `claude` binary faked (no
+network, no paid calls).
 
 **Global acceptance criteria (apply to every phase):**
 - Every function reachable with keyboard only; mouse optional.
@@ -17,375 +38,907 @@ The scope is not invented here: v0 implements **Phase 0** of the FAR-derived fea
 
 ---
 
-## v0 — MVP: "it feels like Far" ✅
+## Status
 
-**Progress:** complete — 6 of 6 phases shipped (v0.1–v0.6, latest release `0.6.1`).
+v0 is built: dual panels with three view modes, sorting, the panel swap and resize, all driven by the keymap
+registry; the dialog kit, the Far theme and the key bar; the selection model, the hidden-files toggle and SQLite
+persistence; copy, move, mkdir, delete and rename with progress, cancellation and the conflict dialog; the command
+line with the PTY runner, `Ctrl+O` and cd-sync; the viewer and the editor with the `$EDITOR` escape hatch. The
+latest release is `0.6.1` (the v0.6 HARDEN sweep). The next phase is v1.1.
 
-The bar for v0 is emotional, not just functional: a FAR user sits down and their hands already know what to do. Dual panels with views, sorting and selection; F5/F6/F7/F8 with real progress and conflict handling; a command line with cd-sync that runs vim cleanly; a viewer that opens a 1 GB log instantly; a basic editor with a `$EDITOR` escape hatch; the key bar, the dialog kit, the Far-blue theme; SQLite persistence. Everything implements the acceptance criteria of `F0.1–F0.16` in the Phase 0 spec; the Phase 0 AI features — the **AI command palette** (F0.18) and **"Open Claude Code here"** (F0.19), with provider config (F0.17) — moved to v2. Depends on: nothing — this is the foundation.
+**Renumbered on 2026-12-11.** The AI layer moved out of v0 and v1 into a new v2, after the public release: v0.7 →
+v2.1, v0.8 → v2.2, v1.9 → v2.3, v1.10 → v2.4; the new v1.9 is the public release itself, and the maturity set,
+formerly "v2+", is now v3+. Implementation records written before that date (for example
+[v0.2-issues.md](roadmap/implementation/v0.2-issues.md)) keep the old numbers.
 
-### v0.1 — Panel core retrofit ✅
+| Phase | Title | Status | Release |
+|---|---|---|---|
+| v0.1 | Panel core retrofit | ✅ completed | `v0.1.1` (2026-08-02) |
+| v0.2 | Dialog kit, Far theme, key bar | ✅ completed | `v0.2.0` (2026-08-02) |
+| v0.3 | Selection model, hidden files, SQLite persistence | ✅ completed | `v0.3.0` (2026-08-03) |
+| v0.4 | File operations | ✅ completed | `v0.4.0` (2026-08-03) |
+| v0.5 | Command line, execution, cd-sync | ✅ completed | `v0.5.0` (2026-08-03) |
+| v0.6 | Viewer and editor | ✅ completed | `v0.6.0` (2026-08-03), `v0.6.1` (2026-08-03) |
+| v1.1 | File masks engine, quick search, highlighting | ⏳ planned | — |
+| v1.2 | Locations menu, auto-refresh, clipboard, mouse | ⏳ planned | — |
+| v1.3 | Resilient file operations | ⏳ planned | — |
+| v1.4 | Histories, completion, command-line niceties | ⏳ planned | — |
+| v1.5 | Viewer and editor II | ⏳ planned | — |
+| v1.6 | Find file and content search | ⏳ planned | — |
+| v1.7 | Archives | ⏳ planned | — |
+| v1.8 | Menus, themes, help | ⏳ planned | — |
+| v1.9 | Public release | ⏳ planned | — |
+| v2.1 | AI foundation: provider config + command palette | ⏳ planned | — |
+| v2.2 | Open Claude Code here | ⏳ planned | — |
+| v2.3 | AI II: chat sidebar, explain/summarize, smart selection, guardrails | ⏳ planned | — |
+| v2.4 | Claude Code II: headless runner and Agent SDK embedding | ⏳ planned | — |
 
-**Status:** ✅ shipped as `0.1.1` (2026-08-02) — [issues](roadmap/implementation/v0.1-issues.md) · [execution report](roadmap/implementation/v0.1-execution-report.md) · [code review](roadmap/implementation/v0.1-code-review.md). Two v0.1 items were finished in v0.3, once the selection model and state DB existed: the selection part of the `Ctrl+U` swap and persistence of the panel split.
+---
 
-**Goal:** the existing panel code fully meets the Phase 0 acceptance criteria for navigation, views, and sorting — and every feature is actually reachable from the keyboard.
+## v0 — MVP: "it feels like Far"
 
-The pre-pivot codebase already renders dual panels, navigates, sorts, and filters — but key handling is minimal, config is loaded and ignored, and the integration tests bypass the keyboard. This phase closes the gap between "code exists" and "feature works" (F0.1 navigation, F0.2 column views, F0.3 sorting) and lays the two foundations everything else reuses: a data-driven keymap registry and structured logging.
+The bar for v0 is emotional, not just functional: a FAR user sits down and their hands already know what to do.
+Dual panels with views, sorting and selection; F5/F6/F7/F8 with real progress and conflict handling; a command line
+with cd-sync that runs vim cleanly; a viewer that opens a 1 GB log instantly; a basic editor with a `$EDITOR`
+escape hatch; the key bar, the dialog kit, the Far-blue theme; SQLite persistence. Everything implements the
+acceptance criteria of `F0.1–F0.16` in the Phase 0 spec; the Phase 0 AI features — the **AI command palette**
+(F0.18) and **"Open Claude Code here"** (F0.19), with provider config (F0.17) — moved to v2. Depends on: nothing —
+this is the foundation.
+
+### v0.1 — Panel core retrofit
+
+**Status:** ✅ completed — released `v0.1.1` on 2026-08-02. Records: [issues](roadmap/implementation/v0.1-issues.md)
+· [execution report](roadmap/implementation/v0.1-execution-report.md) ·
+[code review](roadmap/implementation/v0.1-code-review.md). Two v0.1 items were finished in v0.3, once the selection
+model and state DB existed: the selection part of the `Ctrl+U` swap and persistence of the panel split.
+
+**Goal:** the existing panel code fully meets the Phase 0 acceptance criteria for navigation, views, and sorting —
+and every feature is actually reachable from the keyboard.
+
+The pre-pivot codebase already renders dual panels, navigates, sorts, and filters — but key handling is minimal,
+config is loaded and ignored, and the integration tests bypass the keyboard. This phase closes the gap between
+"code exists" and "feature works" (F0.1 navigation, F0.2 column views, F0.3 sorting) and lays the two foundations
+everything else reuses: a data-driven keymap registry and structured logging.
 
 **Tasks:**
-- [x] Keymap registry: one data structure mapping action → key(s) → context, feeding both Textual bindings and (later) the key bar; config `[keybindings]` overrides applied. No hard-coded keys in widgets.
-- [x] Wire the config: `show_hidden`, `default_sort`, `default_sort_direction` flow into panel construction; delete dead config paths.
-- [x] F0.1: `Ctrl+U` panel swap (paths, cursors, selections); cursor lands on the child directory when going up; unreadable directory (EACCES) → error dialog, stay in place (surface the error instead of the current silent empty panel). *(selection swap landed in v0.3)*
-- [x] Panel resize: `Ctrl+Left`/`Ctrl+Right` shift the split (30/50/70), persisted with panel state — the scope §1 "resize" part absent from F0.1's criteria, owned here by decision ([feature-coverage.md](feature-coverage.md) Part 3). *(persistence landed in v0.3)*
-- [x] F0.2: three view modes — Brief / Full / Wide (`Ctrl+1/2/3`), `<DIR>` size column, symlink marking, `…` truncation with full name in the panel footer.
-- [x] F0.3: sort keys `Ctrl+F3/F4/F5/F6` with direction toggle, dirs-first invariant, sort glyph (`▲`/`▼`) in the header; sorting stays a pure function in `operations/sort.py`.
-- [x] Structured logging (`logging`, env-configurable level/file) wired through app startup — invaluable for debugging a TUI, cheap now, painful later.
-- [x] Pilot-driven integration tests: every acceptance check above exercised through key presses, not direct method calls.
+- Keymap registry: one data structure mapping action → key(s) → context, feeding both Textual bindings and (later)
+  the key bar; config `[keybindings]` overrides applied. No hard-coded keys in widgets.
+- Wire the config: `show_hidden`, `default_sort`, `default_sort_direction` flow into panel construction; delete
+  dead config paths.
+- F0.1: `Ctrl+U` panel swap (paths, cursors, selections); cursor lands on the child directory when going up;
+  unreadable directory (EACCES) → error dialog, stay in place (surface the error instead of the current silent
+  empty panel). *(selection swap landed in v0.3)*
+- Panel resize: `Ctrl+Left`/`Ctrl+Right` shift the split (30/50/70), persisted with panel state — the scope §1
+  "resize" part absent from F0.1's criteria, owned here by decision ([feature-coverage.md](feature-coverage.md)
+  Part 3). *(persistence landed in v0.3)*
+- F0.2: three view modes — Brief / Full / Wide (`Ctrl+1/2/3`), `<DIR>` size column, symlink marking, `…` truncation
+  with full name in the panel footer.
+- F0.3: sort keys `Ctrl+F3/F4/F5/F6` with direction toggle, dirs-first invariant, sort glyph (`▲`/`▼`) in the
+  header; sorting stays a pure function in `operations/sort.py`.
+- Structured logging (`logging`, env-configurable level/file) wired through app startup — invaluable for debugging
+  a TUI, cheap now, painful later.
+- Pilot-driven integration tests: every acceptance check above exercised through key presses, not direct method
+  calls.
 
-**DoD:** all F0.1–F0.3 acceptance boxes check when driven from the keyboard; a 10,000-entry directory navigates with no perceptible lag; config edits visibly change behavior at next start.
+**DoD:** all F0.1–F0.3 acceptance boxes check when driven from the keyboard; a 10,000-entry directory navigates
+with no perceptible lag; config edits visibly change behavior at next start.
 
-**Tests:** unit — keymap resolution/overrides, sort purity (unicode fixtures), view-mode formatting; integration (Pilot) — Tab/Ctrl+U/Enter/Backspace flows, EACCES dialog, cursor-restore on go-up.
+**Tests:** unit — keymap resolution/overrides, sort purity (unicode fixtures), view-mode formatting; integration
+(Pilot) — Tab/Ctrl+U/Enter/Backspace flows, EACCES dialog, cursor-restore on go-up.
 
-### v0.2 — Dialog kit, Far theme, key bar ✅
+### v0.2 — Dialog kit, Far theme, key bar
 
-**Status:** ✅ shipped as `0.2.0` (2026-08-02) — [issues](roadmap/implementation/v0.2-issues.md) · [execution report](roadmap/implementation/v0.2-execution-report.md) · [code review](roadmap/implementation/v0.2-code-review.md).
+**Status:** ✅ completed — released `v0.2.0` on 2026-08-02. Records: [issues](roadmap/implementation/v0.2-issues.md)
+· [execution report](roadmap/implementation/v0.2-execution-report.md) ·
+[code review](roadmap/implementation/v0.2-code-review.md).
 
-**Goal:** one reusable modal engine and the exact FAR look — the visual and interactive foundation every later phase builds on.
+**Goal:** one reusable modal engine and the exact FAR look — the visual and interactive foundation every later
+phase builds on.
 
-Implements F0.15 (dialog engine & theme) and F0.14 (key bar). The palette is already applied ad-hoc; this phase moves every color into one theme file and rebuilds the existing dialogs on the kit.
+Implements F0.15 (dialog engine & theme) and F0.14 (key bar). The palette is already applied ad-hoc; this phase
+moves every color into one theme file and rebuilds the existing dialogs on the kit.
 
 **Tasks:**
-- [x] Dialog kit: framed modal with title, text, inputs, button row; `Tab`/arrows focus cycling, hotkey letters, `Enter` = default, `Esc` = cancel; dialogs stack (error over progress).
-- [x] Rebuild `ConfirmDialog` / `InputDialog` / `ProgressDialog` on the kit; audit: zero ad-hoc modal code remains.
-- [x] Theme file: the FAR palette (from `colormix.cpp`/`palette.cpp`, confirmed against a live FAR screenshot) as the single source of color — no hard-coded colors anywhere; 256-color fallback table.
-- [x] Key bar (F0.14): 10 labeled slots generated from the keymap registry per context (panels / viewer / editor / dialog); unassigned slots empty; mouse click triggers the key.
-- [x] Panel footer per the reference layout: item count, selection summary, free space placeholder.
+- Dialog kit: framed modal with title, text, inputs, button row; `Tab`/arrows focus cycling, hotkey letters,
+  `Enter` = default, `Esc` = cancel; dialogs stack (error over progress).
+- Rebuild `ConfirmDialog` / `InputDialog` / `ProgressDialog` on the kit; audit: zero ad-hoc modal code remains.
+- Theme file: the FAR palette (from `colormix.cpp`/`palette.cpp`, confirmed against a live FAR screenshot) as the
+  single source of color — no hard-coded colors anywhere; 256-color fallback table.
+- Key bar (F0.14): 10 labeled slots generated from the keymap registry per context (panels / viewer / editor /
+  dialog); unassigned slots empty; mouse click triggers the key.
+- Panel footer per the reference layout: item count, selection summary, free space placeholder.
 
-**DoD:** all Phase 0 dialogs run on the kit; key-bar labels are generated (drift impossible); the app renders correctly on truecolor and 256-color terminals.
+**DoD:** all Phase 0 dialogs run on the kit; key-bar labels are generated (drift impossible); the app renders
+correctly on truecolor and 256-color terminals.
 
-**Tests:** unit — keymap → key-bar label generation, theme fallback mapping; integration (Pilot) — dialog focus order, Esc-cancels-safely, stacked dialogs.
+**Tests:** unit — keymap → key-bar label generation, theme fallback mapping; integration (Pilot) — dialog focus
+order, Esc-cancels-safely, stacked dialogs.
 
-### v0.3 — Selection model, hidden files, SQLite persistence ✅
+### v0.3 — Selection model, hidden files, SQLite persistence
 
-**Status:** ✅ shipped as `0.3.0` (2026-08-03) — [issues](roadmap/implementation/v0.3-issues.md) · [execution report](roadmap/implementation/v0.3-execution-report.md) · [code review](roadmap/implementation/v0.3-code-review.md).
+**Status:** ✅ completed — released `v0.3.0` on 2026-08-03. Records: [issues](roadmap/implementation/v0.3-issues.md)
+· [execution report](roadmap/implementation/v0.3-execution-report.md) ·
+[code review](roadmap/implementation/v0.3-code-review.md).
 
 **Goal:** the selection model that drives all file operations, plus state that survives a restart.
 
-Implements F0.4 (selection), F0.5 (hidden toggle), F0.16 (persistence). Selection is the input contract of every F5/F6/F8 operation, so it lands before them.
+Implements F0.4 (selection), F0.5 (hidden toggle), F0.16 (persistence). Selection is the input contract of every
+F5/F6/F8 operation, so it lands before them.
 
 **Tasks:**
-- [x] Selection: `Ins` and `Space` toggle + move down; `Gray +`/`Gray -` (fallback `Alt+=`/`Alt+-`) mask select/deselect dialogs (glob list, case-insensitive); `Gray *` (fallback `Alt+8`) invert; select-all via mask `*` (decision: no separate key); `..` never selectable; yellow rendering + footer `N selected (X MB)`.
-- [x] Selection semantics: per-panel, survives sort/view changes, resets on directory change; operations consume selection-else-cursor and deselect processed entries on success.
-- [x] `Ctrl+H` hidden toggle, global, cursor-preserving.
-- [x] State DB: SQLite (WAL) at the platform config dir; schema versioning + migrations; debounced writes, final flush on exit; corrupt/missing DB → recreate, never block startup. Stored: per-panel path, sort, view mode, hidden toggle, window state; history tables created (filled in v1).
-- [x] Fallback for a vanished panel path: nearest existing ancestor, then `$HOME`.
+- Selection: `Ins` and `Space` toggle + move down; `Gray +`/`Gray -` (fallback `Alt+=`/`Alt+-`) mask
+  select/deselect dialogs (glob list, case-insensitive); `Gray *` (fallback `Alt+8`) invert; select-all via mask
+  `*` (decision: no separate key); `..` never selectable; yellow rendering + footer `N selected (X MB)`.
+- Selection semantics: per-panel, survives sort/view changes, resets on directory change; operations consume
+  selection-else-cursor and deselect processed entries on success.
+- `Ctrl+H` hidden toggle, global, cursor-preserving.
+- State DB: SQLite (WAL) at the platform config dir; schema versioning + migrations; debounced writes, final flush
+  on exit; corrupt/missing DB → recreate, never block startup. Stored: per-panel path, sort, view mode, hidden
+  toggle, window state; history tables created (filled in v1).
+- Fallback for a vanished panel path: nearest existing ancestor, then `$HOME`.
 
-**DoD:** select-3-delete-3 flow works end-to-end; restart restores both panels' paths, sort, view, hidden state; kill-9 never corrupts the DB.
+**DoD:** select-3-delete-3 flow works end-to-end; restart restores both panels' paths, sort, view, hidden state;
+kill-9 never corrupts the DB.
 
-**Tests:** unit — selection invariants (invert excludes `..`, reset rules), mask matching, DB migration from empty and from v-1 schema; integration — restart round-trip, kill-during-write recovery.
+**Tests:** unit — selection invariants (invert excludes `..`, reset rules), mask matching, DB migration from empty
+and from v-1 schema; integration — restart round-trip, kill-during-write recovery.
 
-### v0.4 — File operations ✅
+### v0.4 — File operations
 
-**Status:** ✅ shipped as `0.4.0` (2026-08-03) — [issues](roadmap/implementation/v0.4-issues.md) · [execution report](roadmap/implementation/v0.4-execution-report.md) · [code review](roadmap/implementation/v0.4-code-review.md).
+**Status:** ✅ completed — released `v0.4.0` on 2026-08-03. Records: [issues](roadmap/implementation/v0.4-issues.md)
+· [execution report](roadmap/implementation/v0.4-execution-report.md) ·
+[code review](roadmap/implementation/v0.4-code-review.md).
 
-**Goal:** F5/F6/F7/F8 with real progress, cancellation, and conflict handling — the hardest MVP piece, done to FAR's standard.
+**Goal:** F5/F6/F7/F8 with real progress, cancellation, and conflict handling — the hardest MVP piece, done to
+FAR's standard.
 
-Implements F0.6 (copy/move), F0.7 (mkdir), F0.8 (delete), F0.9 (rename), F0.10 (conflict dialog). All operations run as async workers over a task plan; the UI stays responsive; cancel never corrupts anything.
+Implements F0.6 (copy/move), F0.7 (mkdir), F0.8 (delete), F0.9 (rename), F0.10 (conflict dialog). All operations
+run as async workers over a task plan; the UI stays responsive; cancel never corrupts anything.
 
 **Tasks:**
-- [x] Operation engine: walk → plan (count, total bytes) → execute in a worker with per-file + total progress (bytes, speed, ETA), `Esc` cancel at chunk boundaries.
-- [x] Copy (F5): target pre-filled with passive panel dir; recursive; `shutil.copystat` metadata; symlinks copied as symlinks; copy-onto-itself/into-own-subdir refused.
-- [x] Move (F6): same-FS = instant `rename()`; cross-device = copy + verified delete (source removed only after its copy fully succeeded).
-- [x] Mkdir (F7): nested `a/b/c`; cursor lands on the new directory.
-- [x] Delete (F8): permanent, confirmation (stronger for non-empty dirs), read-only prompt, progress for large trees, cursor to next survivor.
-- [x] Rename (Shift+F6): in-place dialog, stem pre-selected; conflict path shared with move.
-- [x] Conflict dialog (F0.10): both files' size/mtime with the newer marked; Overwrite / Skip / Rename / Overwrite All / Skip All / Cancel; "All" scoped to the operation; dir-over-dir merges, file-over-dir refused.
-- [x] Passive panel refresh on completion.
+- Operation engine: walk → plan (count, total bytes) → execute in a worker with per-file + total progress (bytes,
+  speed, ETA), `Esc` cancel at chunk boundaries.
+- Copy (F5): target pre-filled with passive panel dir; recursive; `shutil.copystat` metadata; symlinks copied as
+  symlinks; copy-onto-itself/into-own-subdir refused.
+- Move (F6): same-FS = instant `rename()`; cross-device = copy + verified delete (source removed only after its
+  copy fully succeeded).
+- Mkdir (F7): nested `a/b/c`; cursor lands on the new directory.
+- Delete (F8): permanent, confirmation (stronger for non-empty dirs), read-only prompt, progress for large trees,
+  cursor to next survivor.
+- Rename (Shift+F6): in-place dialog, stem pre-selected; conflict path shared with move.
+- Conflict dialog (F0.10): both files' size/mtime with the newer marked; Overwrite / Skip / Rename / Overwrite All
+  / Skip All / Cancel; "All" scoped to the operation; dir-over-dir merges, file-over-dir refused.
+- Passive panel refresh on completion.
 
-**DoD:** a 1 GB tree copies byte-identical with preserved mtimes and live progress; cancelled cross-device move leaves the source intact; the scripted 10-conflict fixture exercises all six choices correctly.
+**DoD:** a 1 GB tree copies byte-identical with preserved mtimes and live progress; cancelled cross-device move
+leaves the source intact; the scripted 10-conflict fixture exercises all six choices correctly.
 
-**Tests:** unit — plan builder, conflict policy state machine, same-FS detection; integration — copy/move/delete/rename fixtures incl. cancellation mid-tree, read-only delete, merge conflicts (tmpfs fixtures, no mocks).
+**Tests:** unit — plan builder, conflict policy state machine, same-FS detection; integration —
+copy/move/delete/rename fixtures incl. cancellation mid-tree, read-only delete, merge conflicts (tmpfs fixtures, no
+mocks).
 
-### v0.5 — Command line, execution, cd-sync ✅
+### v0.5 — Command line, execution, cd-sync
 
-**Status:** ✅ shipped as `0.5.0` (2026-08-03) — [issues](roadmap/implementation/v0.5-issues.md) · [execution report](roadmap/implementation/v0.5-execution-report.md) · [code review](roadmap/implementation/v0.5-code-review.md).
+**Status:** ✅ completed — released `v0.5.0` on 2026-08-03. Records: [issues](roadmap/implementation/v0.5-issues.md)
+· [execution report](roadmap/implementation/v0.5-execution-report.md) ·
+[code review](roadmap/implementation/v0.5-code-review.md).
 
 **Goal:** the shell is one keystroke away and panels always follow the shell — the orthodox-FM covenant.
 
-Implements F0.11. Printable characters type into the command line (FAR behavior); `Enter` runs the command in a PTY on a full-screen console surface where interactive programs (vim, htop, `git rebase -i`) work; on exit, panels return and refresh.
+Implements F0.11. Printable characters type into the command line (FAR behavior); `Enter` runs the command in a PTY
+on a full-screen console surface where interactive programs (vim, htop, `git rebase -i`) work; on exit, panels
+return and refresh.
 
 **Tasks:**
-- [x] Command line widget under the panels: prompt shows active panel CWD; printable keys route here, navigation keys stay with the panel.
-- [x] PTY runner (script-style passthrough): child gets the real terminal semantics; output tee'd into a ring buffer (100k-line safe); `Press any key` on exit (skipped when no output); non-zero exit code surfaced.
-- [x] `Ctrl+O`: toggle panels / last console output.
-- [x] `cd` interception (incl. `~`, quoted paths): changes the active panel directory with no subprocess; errors inline.
-- [x] cd-sync both ways: panel navigation updates the prompt; process CWD is always the active panel dir.
-- [x] Both panels refresh listings after any external command returns.
+- Command line widget under the panels: prompt shows active panel CWD; printable keys route here, navigation keys
+  stay with the panel.
+- PTY runner (script-style passthrough): child gets the real terminal semantics; output tee'd into a ring buffer
+  (100k-line safe); `Press any key` on exit (skipped when no output); non-zero exit code surfaced.
+- `Ctrl+O`: toggle panels / last console output.
+- `cd` interception (incl. `~`, quoted paths): changes the active panel directory with no subprocess; errors
+  inline.
+- cd-sync both ways: panel navigation updates the prompt; process CWD is always the active panel dir.
+- Both panels refresh listings after any external command returns.
 
-**DoD:** `vim file` round-trips cleanly back to panels showing the new mtime; `cd /tmp` is instant with no spawn; a 100k-line command neither hangs nor exhausts memory.
+**DoD:** `vim file` round-trips cleanly back to panels showing the new mtime; `cd /tmp` is instant with no spawn; a
+100k-line command neither hangs nor exhausts memory.
 
-**Tests:** unit — cd parser (quoting, `~`), ring buffer; integration — scripted PTY sessions (non-interactive), `Ctrl+O` recall, exit-code surfacing; manual matrix — vim/htop under tmux and plain terminal on macOS + Linux.
+**Tests:** unit — cd parser (quoting, `~`), ring buffer; integration — scripted PTY sessions (non-interactive),
+`Ctrl+O` recall, exit-code surfacing; manual matrix — vim/htop under tmux and plain terminal on macOS + Linux.
 
-### v0.6 — Viewer and editor ✅
+### v0.6 — Viewer and editor
 
-**Status:** ✅ shipped as `0.6.0` (2026-08-03) — [issues](roadmap/implementation/v0.6-issues.md) · [execution report](roadmap/implementation/v0.6-execution-report.md) · [code review](roadmap/implementation/v0.6-code-review.md). The end-of-run HARDEN sweep shipped as `0.6.1` (2026-08-03).
+**Status:** ✅ completed — released `v0.6.0` on 2026-08-03. Records: [issues](roadmap/implementation/v0.6-issues.md)
+· [execution report](roadmap/implementation/v0.6-execution-report.md) ·
+[code review](roadmap/implementation/v0.6-code-review.md). The end-of-run HARDEN sweep shipped as `0.6.1`
+(2026-08-03).
 
 **Goal:** `F3` opens anything instantly; `F4` edits safely; `$EDITOR` is always there.
 
-Implements F0.12 (viewer) and F0.13 (editor). The viewer never loads a whole file; the editor is Textual `TextArea` with the guards that make it trustworthy — and the escape hatch that keeps scope honest.
+Implements F0.12 (viewer) and F0.13 (editor). The viewer never loads a whole file; the editor is Textual `TextArea`
+with the guards that make it trustworthy — and the escape hatch that keeps scope honest.
 
 **Tasks:**
-- [x] Viewer: windowed reads/mmap; UTF-8 with `errors="replace"`, latin-1 fallback; arrows/PgUp/PgDn/Home/`End`-to-EOF instant; `F2` wrap toggle preserving position; `F6` → editor; status bar (name, size, offset, %).
-- [x] Editor: `TextArea`-based; undo/redo; `F2` save, `Shift+F2` save-as; modified-guard on close (Save/Discard/Cancel); EOL style (LF/CRLF, dominant-mixed) detected and preserved; trailing-newline preserved; UTF-8 only with binary refusal → viewer; >10 MB redirect → viewer.
-- [x] External-change guard: file touched on disk since open → warn before save.
-- [x] `Alt+F4` opens `$EDITOR` (suspend → run → resume → refresh); config `editor.external_default` makes `F4` do this.
-- [x] Key bar contexts for viewer and editor.
+- Viewer: windowed reads/mmap; UTF-8 with `errors="replace"`, latin-1 fallback; arrows/PgUp/PgDn/Home/`End`-to-EOF
+  instant; `F2` wrap toggle preserving position; `F6` → editor; status bar (name, size, offset, %).
+- Editor: `TextArea`-based; undo/redo; `F2` save, `Shift+F2` save-as; modified-guard on close
+  (Save/Discard/Cancel); EOL style (LF/CRLF, dominant-mixed) detected and preserved; trailing-newline preserved;
+  UTF-8 only with binary refusal → viewer; >10 MB redirect → viewer.
+- External-change guard: file touched on disk since open → warn before save.
+- `Alt+F4` opens `$EDITOR` (suspend → run → resume → refresh); config `editor.external_default` makes `F4` do this.
+- Key bar contexts for viewer and editor.
 
-**DoD:** 1 GB log opens < 300 ms with bounded RSS; CRLF round-trip produces no spurious diff; quitting dirty always prompts; `$EDITOR` round-trip works in tmux.
+**DoD:** 1 GB log opens < 300 ms with bounded RSS; CRLF round-trip produces no spurious diff; quitting dirty always
+prompts; `$EDITOR` round-trip works in tmux.
 
-**Tests:** unit — EOL detection/preservation, window paging math, binary detection; integration — view/edit/save round-trips on fixtures (huge file, CRLF, mixed EOL, binary), external-modification guard.
+**Tests:** unit — EOL detection/preservation, window paging math, binary detection; integration — view/edit/save
+round-trips on fixtures (huge file, CRLF, mixed EOL, binary), external-modification guard.
 
 ---
 
 ## v1 — First public release: the orthodox-FM expectation bar
 
-**Progress:** 0 of 9 phases shipped; v0 is complete, so v1.1 is next.
+v0 makes it feel like Far; v1 makes it *complete enough to publish*: the shared masks engine, quick search,
+highlighting, the locations menu, auto-refresh, the clipboard and the mouse; trash, error recovery and the
+attributes dialog; histories, completion and associations; hex, encodings, search, syntax colour and quick view in
+the viewer and editor; find file; archives; the F9 menus and themes — and the release itself (v1.9). Scope: the
+Phase 1 column of the product scope (§13) without its AI features (F1.30–F1.37, now v2), with each feature's
+acceptance criteria in [far-spec/PYTHON_TUI_PHASE1_SPEC.md](far-spec/PYTHON_TUI_PHASE1_SPEC.md). Depends on: all
+of v0.
 
-v0 makes it feel like Far; v1 makes it *complete enough to publish*: quick search, highlighting, drives menu, auto-refresh, trash, error recovery, histories, completion, hex/encodings/search/syntax in viewer and editor, find-file, archives, clipboard, menus, themes — and the release itself (v1.9). Scope: the Phase 1 column of the product scope (§13) without the AI features (F1.30–F1.37, now v2). Depends on: all of v0.
+**Success criterion:** a FAR Manager user does a full working day in MyCom — navigate, copy, view, edit, search,
+archives — without opening the documentation, and at least three external testers confirm it on their own
+machines (the Phase 1 exit gate). The release installs with `uv tool install mycom` / `pipx install mycom` on a
+clean macOS and Linux machine.
+
+**Out of scope for v1:**
+- Every AI and Claude Code feature (v2): the command palette, "Open Claude Code here", the chat sidebar,
+  explain/summarize, smart selection, the headless runner and the Agent SDK session. The `[llm]` config section
+  stays unused.
+- The maturity set (v3+): panel filters, custom columns, tree/info panels, the window stack, the settings UI and
+  keybinding editor, folder compare, the temp panel, SFTP, the background operation queue, the plugin API, owner
+  and group changes (the attributes dialog shows them greyed out), drag and drop.
+- Windows as a first-class platform: it stays best-effort, and its limitations are listed in the release notes.
 
 ### v1.1 — File masks engine, quick search, highlighting
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** the shared masks engine plus the two features that make panels *feel* alive: type-to-jump and color groups.
+**Goal:** one masks implementation for every feature that matches names, and panels that feel alive: type-to-jump
+and colour groups.
 
-**Tasks:**
-- [ ] Masks engine (`*.py,*.md|*test*`, exclude part): one implementation reused by selection dialogs, highlighting, find-file, and (v3+) filters; documented grammar.
-- [ ] Quick search: `Alt+letter` type-to-jump within the panel, incremental, `Esc`/navigation clears.
-- [ ] File highlighting groups: config-driven mask/attribute → color (dirs white, executables green, archives magenta, temp brown — FAR defaults shipped as data).
-- [ ] Panel footer completion: free space + directory totals.
-- [ ] Retrofit selection dialogs (v0.3) onto the masks engine.
-
-**DoD:** highlighting matches FAR defaults out of the box and is fully user-editable; quick search jumps correctly in a 10k-entry dir; one masks implementation serves all consumers.
-
-**Tests:** unit — masks grammar (include/exclude, unicode, case rules), highlight resolution precedence; integration — quick-search key flows.
-
-### v1.2 — Drives menu, auto-refresh, clipboard, mouse
-
-**Status:** ⬜ not started.
-
-**Goal:** the panel talks to the outside world: locations, live FS changes, the system clipboard, and the mouse.
+Implements F1.20 (masks engine), F1.1 (quick search), F1.2 (highlighting groups) and F1.5 (panel footer). The
+masks engine is the gate of this phase: highlighting uses it here, find file (v1.6), associations (v1.4), the
+recursive attributes dialog (v1.3) and smart selection (v2.3) use it later.
 
 **Tasks:**
-- [ ] Drives/locations menu (`Alt+F1`/`Alt+F2`): POSIX mount points + `~` + bookmarks; Windows drives best-effort.
-- [ ] Auto-refresh: `watchdog` observers on both panel dirs, debounced; cursor and selection preserved across refreshes.
-- [ ] Clipboard: copy names / full paths / file contents; `pyperclip` with OSC 52 fallback for SSH sessions.
-- [ ] Mouse: click-to-focus, click-to-cursor, double-click enter, wheel scroll, key-bar clicks (mostly free in Textual — audit and fix gaps).
+- `mycom/utils/masks.py` grows from the v0.3 `match_any` helper into the engine: `;`- or `,`-separated globs,
+  an exclude section after `|` (`*|*.bak;*~`), `?` and `[a-z]` classes, case-insensitive by default,
+  path-relative `**` (`src/**/*.py`); `compile_masks(text) -> MaskSet` compiles once to a predicate; a malformed
+  mask raises `MaskError` with the column of the bad token. The grammar is documented in `docs/masks.md`.
+- The select/deselect-by-mask dialogs (`Gray +` / `Gray -`) use the engine and show a malformed mask inline with
+  a caret under the bad token; the dialog stays open.
+- Quick search: `Alt+<letter>` starts an incremental search in the active panel; an overlay on the bottom border
+  of the panel frame shows `Search: rep` and the match count; prefix match, case-insensitive, `*` allowed inside
+  the pattern; `Ctrl+Enter` cycles to the next match with wrap-around; `Backspace` shortens the pattern;
+  `Esc` or a navigation key ends it and letters go to the command line again. No match: the overlay turns red,
+  the cursor stays put.
+- Highlighting groups: rules as data — a shipped `mycom/data/highlight.toml` and an optional user
+  `~/.config/mycom/highlight.toml` that replaces it. A rule is masks plus attribute predicates (directory,
+  symlink, executable, hidden, broken link) and a colour pair (normal, selected) named by theme keys; the first
+  matching rule wins. The shipped set follows FAR: directories white bold, executables green, archives magenta,
+  temporary files brown, hidden files dimmed, broken links red. Rules are compiled once per load; an invalid file
+  logs a warning, shows a one-line notice and falls back to the shipped set.
+- Panel footer: listing totals (`128 files, 14 dirs, 2.3 GB`), the selection summary when there is one, and the
+  free/total space of the panel's volume (`shutil.disk_usage`); refreshed after every operation; at narrow widths
+  the totals drop out before the free space.
+- New keys go into the keymap registry (`keymap.py`); new colours into `theme.py` — no key or colour in widget code.
 
-**DoD:** external `touch`/`rm` appears in the panel within a second without losing cursor or selection; locations menu navigates on macOS and Linux; copy-path works over SSH.
+**DoD:**
+- With the shipped rules, a fixture directory renders with exactly the FAR-style colours in both panels, selected
+  and unselected.
+- `Alt+r`, `e` lands on the first `re…` entry of a 10,000-entry directory with no perceptible lag; `Ctrl+Enter`
+  cycles through all matches and wraps.
+- The same mask string selects the same entries in the selection dialog and in highlighting (one engine).
+- A malformed mask in the selection dialog shows the caret error; a broken `highlight.toml` falls back to the
+  shipped rules with a notice and no crash.
+- The footer's free space matches `df` within rounding.
+- (Manual, owner) In a real terminal at 80×24 and at 200 columns the highlighting, the quick-search overlay and
+  the footer read correctly in the Far classic theme.
 
-**Tests:** unit — locations provider per platform (mocked mounts), debounce logic; integration — watchdog fixture (create/delete during session), clipboard round-trip where the environment allows.
+**Tests:** unit — the masks grammar, at least 50 cases (includes and excludes, classes, `**`, unicode names, case
+rules, error columns); rule resolution order and attribute predicates; the shipped rule file parses; footer
+formatting and the narrow-width order; a 10,000-name match per mask set, measured and reported, not asserted;
+integration (Pilot) — quick search start, narrow, cycle, no-match and exit flows; the mask dialog's inline error;
+highlight colours read back from the rendered rows; lint green.
+
+### v1.2 — Locations menu, auto-refresh, clipboard, mouse
+
+**Status:** ⏳ planned.
+
+**Goal:** the panels talk to the outside world: volumes and locations, live filesystem changes, the system
+clipboard, and the mouse.
+
+Implements F1.4 (locations menu), F1.6 (auto-refresh), F1.26 (clipboard) and F1.25 (mouse). It starts the two
+packages ARCHITECTURE §Package layout reserves: `mycom/platform/` (the only OS-conditional code) and
+`mycom/fs/` (watchers).
+
+**Tasks:**
+- `mycom/platform/locations.py`: mount points with filesystem type and free space (Linux: `/proc/self/mounts`;
+  macOS: `getmntinfo` via `os`/`mount` output), each probed asynchronously with a timeout so a stale network
+  mount is marked unavailable instead of hanging; `~`, `/`, and the user folders (XDG `user-dirs.dirs` on Linux,
+  `~/Desktop`, `~/Documents`, `~/Downloads` on macOS); bookmarks from a `[bookmarks]` config table, read-only.
+- The locations menu, `Alt+F1` (left panel) and `Alt+F2` (right panel), on the dialog kit: type-to-filter, `Enter`
+  changes only that panel's directory; it opens in under 100 ms because probes fill in after it is shown.
+- `mycom/fs/watch.py` (new dependency `watchdog`): one observer per visible directory; events are marshalled to
+  the UI loop (`call_from_thread`, the single-writer rule) and debounced (200 ms, injected clock); a refresh keeps
+  the cursor on the same name and the selection by name (vanished entries drop out, as the v0.6.1 reconciliation
+  already does); bursts coalesce into a bounded number of refreshes; when native watching fails (an inotify
+  limit, some network filesystems) the panel falls back to polling (`[general] poll_interval`, default 2 s) with
+  a one-time notice; watching pauses while a file operation runs in that directory.
+- `mycom/platform/clipboard.py` (new dependency `pyperclip`): `Ctrl+Ins` copies the selected names (one per line),
+  `Alt+Shift+Ins` their full paths; `Shift+Ins` pastes into the command line and dialog inputs; the editor's
+  `Ctrl+X`/`Ctrl+C`/`Ctrl+V` use the system clipboard and keep the buffer's EOL style on paste. With no native
+  clipboard (SSH without a display) the copy goes out as an OSC 52 sequence.
+- Mouse audit and fixes: click focuses a panel and moves the cursor, double-click acts as `Enter`, the wheel
+  scrolls panels, viewer and editor, right-click toggles the selection of an entry, key-bar slots, dialog
+  buttons and inputs are clickable, a click in the viewer or editor positions the cursor. `[general] mouse =
+  false` turns the mouse off for terminals where it fights native text selection.
+
+**DoD:**
+- `touch x` in another terminal makes `x` appear in the panel within 500 ms with no key pressed; the cursor stays
+  on its file and the selection survives except deleted entries.
+- A script creating 1,000 files per second causes a few refreshes, not a thousand, and the UI stays responsive.
+- A failing watcher falls back to polling with one notice.
+- (Manual, owner) The locations menu lists the mounted volumes with correct free space on macOS and on Linux; with
+  an unreachable network mount it still opens at once and marks that entry unavailable.
+- (Manual, owner) `Ctrl+Ins` and `Alt+Shift+Ins` reach `pbpaste` on macOS and `wl-paste`/`xclip -o` on Linux; over
+  SSH without X forwarding the names arrive in the local clipboard through OSC 52 (iTerm2).
+- (Manual, owner) Every listed mouse interaction works in iTerm2, GNOME Terminal and inside tmux with mouse mode
+  on; with `mouse = false` the app is fully usable from the keyboard.
+
+**Tests:** unit — mount-table parsing from Linux and macOS fixtures, the probe timeout with a fake slow probe, user
+folders resolution, debounce and coalescing with a fake clock, cursor and selection preservation across a
+refresh, the polling fallback when the observer raises, the OSC 52 sequence; integration (Pilot) — a real watchdog
+observer on a temporary directory (files created and deleted during the session), the `Alt+F1`/`Alt+F2` flows,
+clipboard copy and paste through a fake backend, clicks and wheel through `Pilot.click`/`scroll`; lint green.
 
 ### v1.3 — Resilient file operations
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** file operations grow FAR's exemplary error manners: trash, retry, and an attributes dialog.
+**Goal:** file operations with FAR's error manners: delete goes to the trash, a failing file asks instead of
+aborting the run, and permissions are editable.
+
+Implements F1.7 (trash-aware delete), F1.8 (error recovery) and F1.9 (attributes dialog), and pins the F0.6
+metadata preservation with explicit tests.
 
 **Tasks:**
-- [ ] Delete to trash (`send2trash`) as the `F8` default; `Shift+F8` permanent; config toggle; release-notes the change from v0.
-- [ ] Error recovery in the operation engine: per-file failure → Retry / Skip / Skip All / Cancel dialog, operation continues correctly.
-- [ ] Attributes dialog (`Ctrl+A`): POSIX mode bits + owner (chmod/chown) for cursor or selection, recursive option.
-- [ ] Verify + pin metadata preservation on copy (mtime, permissions) with explicit tests.
+- `mycom/platform/trash.py` (new dependency `send2trash`): `F8` moves to the OS trash by default; `Shift+Del`
+  deletes permanently (the Far key, replacing the earlier `Shift+F8` plan); `[general] delete_to_trash` inverts the
+  default. The confirmation says "Move to Trash", and "Delete permanently" in red for the permanent path. A volume
+  without trash support falls back to permanent deletion and the dialog says so before anything is deleted. Large
+  selections show progress and can be cancelled.
+- Error recovery in `mycom/fileops/`: a per-file `OSError` during copy, move or delete (permission denied, file
+  busy, disk full, name too long, vanished source) no longer ends the run with the v0.4 error dialog; a
+  `RecoveryPolicy` beside `ConflictPolicy` (`fileops/policy.py`) asks through a dialog — **Retry · Skip · Skip All ·
+  Cancel** — showing the OS error text and the path. "Skip All" applies to the same error class (errno) for the
+  rest of this operation only. Skipped files are collected and listed in a summary dialog at the end, as copyable
+  text. On disk full, a partial target file is removed on Skip or Cancel; Cancel during recovery behaves like an
+  operation cancel (sources intact). The policy seam change updates ARCHITECTURE §File operations and its contract
+  test.
+- The attributes dialog, `Ctrl+A`, for the cursor file or the selection: a POSIX rwx grid for user, group and
+  other, setuid/setgid/sticky, an octal field kept in sync both ways, owner and group shown greyed out with a
+  hint (changing them is v3+), mtime and atime as ISO fields with a "now" button. With several files the
+  checkboxes are tri-state (set / clear / leave); "recurse into subdirectories" takes separate file and directory
+  masks (v1.1 engine) and runs on the operation engine with progress and cancel. The panel shows the result at
+  once.
+- Metadata preservation on copy and move (mtime, permission bits) pinned by tests; any gap found is fixed here.
 
-**DoD:** a copy over a directory with one unreadable file completes via Skip with an accurate summary; trashed files are restorable via the OS; chmod on a selection works recursively.
+**DoD:**
+- Copying a tree of 100 files with one unreadable file and choosing Skip copies 99 and lists the one in the summary.
+- Retry after fixing the permission in another terminal succeeds and the run continues.
+- A copy that runs out of space leaves no truncated target after Skip or Cancel.
+- Tri-state "leave" leaves differing bits untouched on a mixed fixture; a recursive change honours the file and
+  directory masks; mtime edits round-trip to the second.
+- (Manual, owner) A file deleted with `F8` is restorable from the macOS Trash and from the GNOME Files trash;
+  `Shift+Del` bypasses the trash with the red dialog.
+- (Manual, owner) On Linux, a copy onto a 1 MB tmpfs (`mount -t tmpfs -o size=1m`) reaches disk full, offers
+  recovery, and leaves no partial file on Skip.
 
-**Tests:** unit — recovery state machine, mode-bit editing; integration — EACCES-mid-copy fixture, trash round-trip, recursive chmod.
+**Tests:** unit — the recovery state machine (each error class, Retry, Skip, Skip All scoped to one errno and one
+operation, Cancel), the skipped-files summary, the tri-state bit arithmetic and octal/grid sync, trash routing with
+a fake trash backend (supported and unsupported volume); integration — an EACCES fixture mid-copy, Retry after a
+chmod, an injected ENOSPC writer (partial target removed), recursive chmod with masks, copy and move preserving
+mtime and mode, the `Ctrl+A` dialog through key presses; tests that depend on permission bits skip when run as
+root (the cloud VM) and run locally; lint green.
 
 ### v1.4 — Histories, completion, command-line niceties
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** the command line gets a memory and the muscle-memory keys every FAR user expects.
+**Goal:** the command line gets a memory and the keys every FAR user's fingers expect.
+
+Implements F1.10 (command history), F1.22 (folder, file and dialog-input histories), F1.12 (completion), F1.11
+(name/path insertion and environment expansion) and F1.13 (file associations).
 
 **Tasks:**
-- [ ] Persistent histories in the state DB (commands, folders, viewed/edited files, dialog inputs) with pinning and search (`Alt+F8` commands, `Alt+F12` folders).
-- [ ] Tab completion: files in context + commands on PATH.
-- [ ] `Ctrl+Enter` — insert cursor file name into the command line; `Ctrl+F` — full path.
-- [ ] Environment variable expansion in commands and dialog paths.
-- [ ] `Enter` on a file → open by association: configurable associations (masks engine) + OS default open fallback.
+- State DB migration 2 (`mycom/state.py`): `file_history` (path, mode view/edit) and `input_history` (field key,
+  value) beside the existing `command_history` and `folder_history`; `used_at` indexes; one capped LRU per store
+  (`[history] max_entries`, default 1,000); duplicates collapse to the most recent use; pinned entries never
+  expire.
+- Command history: every executed command is recorded, except commands starting with a space
+  (`[history] ignore_space`, default on). `Ctrl+E` / `Ctrl+X` step back and forward through it in the command line;
+  `Alt+F8` opens the history dialog: substring filter as you type, `Enter` executes, `Shift+Enter` inserts without
+  executing, `Del` removes, `Ins` pins.
+- Folder history (`Alt+F12`, jump; a vanished folder falls back to its nearest existing ancestor), viewed and
+  edited files (`Alt+F11`, reopen in the mode last used), and input history on every history-enabled dialog input
+  (`Ctrl+Down` opens a dropdown): the dialog kit's input gains a `history_key`, and every input shipped so far gets
+  one (copy and move targets, masks, mkdir, rename). One "Clear histories" command empties all four stores.
+- Completion: `Tab` on a non-empty command line completes the first token from executables on `PATH` (scanned once,
+  cached, rescanned when `PATH` changes) and shell builtins, and later tokens from files relative to the active
+  panel, directories with a trailing `/`; quoting inside a token is honoured (`"My Do` → `"My Documents/`); hidden
+  files only when the prefix starts with `.`; several matches open an inline dropdown (arrows, `Enter`, `Esc`
+  leaves the line untouched). On an empty command line `Tab` still switches panels (a documented deviation from
+  Far).
+- Insertion keys: `Ctrl+Enter` inserts the cursor file's name, `Ctrl+F` its full path, `Ctrl+[` / `Ctrl+]` the left
+  and right panel paths; quoted for the shell (`shlex.quote`), appended with a separating space. Most terminals
+  send `Ctrl+[` as `Esc`: the phase defines fallback keys for the panel paths and records the choice in the
+  decision of its issues.
+- Environment expansion: the `cd` interceptor (`console/cd.py`) expands `$VAR`, `${VAR}` and `~`; commands for the
+  shell pass through unchanged.
+- Associations (`Enter` on a non-executable file): ordered rules in a `[[associations]]` config table, mask
+  (v1.1) → action: internal viewer, internal editor, a command template (`{file}`, `{dir}`, quoted) run through the
+  console pipeline, or the OS default opener (`mycom/platform/open.py`: `open` on macOS, `xdg-open` on Linux,
+  started without blocking the TUI). The shipped table: media and documents → OS default, unknown text → internal
+  viewer; archives → archive panel is added in v1.7. `Shift+Enter` always uses the OS default. A rule whose program
+  is missing shows an error dialog naming the rule.
 
-**DoD:** histories survive restart and are searchable; `Ctrl+Enter` quoting is correct for names with spaces; associations open the right app with OS fallback.
+**DoD:**
+- Histories survive a restart, ordered by recency with duplicates collapsed; a space-prefixed command is absent
+  from the DB; `Alt+F8` with 10,000 entries opens and filters instantly.
+- `Alt+F12` jumps to a visited folder; `Alt+F11` reopens a file in the mode it was last used; every input dialog
+  offers `Ctrl+Down` history (audit list in the issues); "Clear histories" empties all four tables.
+- `./scr<Tab>` completes `./script.sh`; an ambiguous prefix opens the dropdown; `Esc` leaves the line unchanged.
+- `Ctrl+Enter` on `my file's.txt` inserts a correctly quoted name; `cd $HOME/proj` changes directory.
+- `Enter` on `.log` opens the internal viewer; a custom rule `*.md → glow {file}` runs with correct quoting; a rule
+  for a missing program shows the error dialog.
+- (Manual, owner) `Enter` on a `.png` opens the OS image viewer on macOS and Linux and the TUI stays responsive;
+  `Shift+Enter` bypasses a rule.
 
-**Tests:** unit — history store (dedup, pin, cap), completion candidates, association resolution; integration — history navigation key flows.
+**Tests:** unit — the history store (dedup, LRU cap, pin, ignore-space, migration 2 from schema 1 and from empty),
+completion candidates (PATH cache, quoting mid-token, hidden prefix rule), shell quoting of inserted names,
+`cd` expansion, association resolution order and template quoting; integration (Pilot) — `Ctrl+E`/`Ctrl+X`,
+the `Alt+F8`/`Alt+F12`/`Alt+F11` dialogs, `Ctrl+Down` on a dialog input, `Tab` completion and dropdown, the
+insertion keys, `Enter` through an association with a fake opener; lint green.
 
 ### v1.5 — Viewer and editor II
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** the viewer and editor graduate from MVP to daily-driver: hex, encodings, search, syntax color, quick view.
+**Goal:** the viewer and the editor become daily tools: hex, encodings, search, syntax colour, and a quick view
+of the file under the cursor.
+
+Implements F1.14 (hex mode), F1.15 (viewer encodings), F1.16 (viewer search), F1.17 (editor search and replace),
+F1.18 (editor encodings and EOL), F1.19 (editor syntax highlighting), F2.17's viewer syntax part (pulled forward),
+F1.3 (quick view) and the viewer tab width (scope §4).
 
 **Tasks:**
-- [ ] Viewer hex/dump mode (`F4` in viewer) with offset column.
-- [ ] Viewer tab-width setting (configurable, default 8) — the scope §4 "tab width" part absent from F0.12/F1.x, owned here by decision ([feature-coverage.md](feature-coverage.md) Part 3).
-- [ ] Encoding: auto-detect via `charset-normalizer` + manual selection menu (`Shift+F8`); applies to viewer and editor open/save.
-- [ ] Search: viewer text/regex/hex (`F7`/`Shift+F7`); editor find/replace with regex.
-- [ ] Syntax highlighting via `pygments` in both viewer and editor (FAR needs a plugin for this — we ship it built-in).
-- [ ] Quick view panel (`Ctrl+Q`): passive panel previews the cursor file (text head, dir size async) reusing viewer machinery.
+- Hex mode, `F4` in the viewer: offset column, 16 bytes in hex, ASCII gutter, on the same windowed reads
+  (`viewer/buffer.py`), any file size; switching modes keeps the top byte visible.
+- Tab width: `[viewer] tab_width`, default 8.
+- Encodings (new dependency `charset-normalizer`), shared by viewer and editor: a BOM wins, otherwise detection on
+  a head sample; `Shift+F8` opens the encoding menu (UTF-8, UTF-16LE/BE, cp1251, koi8-u, latin-1 and the full
+  searchable codec list); `F8` in the viewer cycles a short ring (`[viewer] encodings`); re-decoding renders only
+  the visible window; the status bar shows the encoding. A manual choice is remembered for the file for the
+  session.
+- Viewer search, `F7`: text (case toggle), regex, hex bytes (`4D 5A`), direction; `Shift+F7` / `Alt+F7` next and
+  previous; the scan runs as a worker over the whole file with progress and cancel; hits are highlighted; wrap-around
+  is announced; a regex gets a scan budget per window and a warning instead of a hang.
+- Editor search and replace: `F7` find (text or regex, case, whole word), `Shift+F7` next, `Ctrl+F7` replace with
+  Replace / All / Skip / Cancel; regex groups in the replacement (`\1`); "All" reports the count and is one undo
+  step.
+- Editor encodings and EOL: open uses the shared detection; `Shift+F8` re-decodes from disk (asks first when the
+  buffer is modified); save-as gains encoding and EOL (LF/CRLF) selectors; the status bar shows both.
+- Syntax highlighting (new dependency `pygments`) in the viewer and the editor: lexer by extension, shebang or
+  modeline; token colours from the theme; the editor re-lexes the edited region (or a debounced window) so typing
+  stays fast; off above 5 MB or for lines over 50,000 characters, with a status-bar indicator and a toggle.
+- Quick view, `Ctrl+Q`: the passive panel previews the active panel's cursor item — the head of a text file
+  (first 64 KB, viewer engine), entry count and total size of a directory (computed by a cancellable worker), an
+  info card for a binary (size, type guess, mtime, permissions); updates 150 ms after the cursor rests; `Ctrl+Q`
+  again restores the file panel. Textual's built-in `Ctrl+Q` quit binding is removed.
 
-**DoD:** a Windows-1251 file auto-detects and round-trips through the editor unchanged; hex search finds a byte pattern in a large binary; quick view updates as the cursor moves without lag.
+**DoD:**
+- A Windows-1251 file is detected, shown readable, edited and saved byte-identical where untouched.
+- Hex offsets and bytes match `xxd` on a fixture; a hex search finds a byte pattern in a large binary with
+  progress and a working cancel.
+- Regex replace `(\d+)-(\d+)` → `\2-\1` works; Replace All on a 100,000-line file undoes in one step.
+- Changing EOL to CRLF on save converts every line ending exactly once.
+- Python, JavaScript, Markdown and TOML fixtures highlight as their snapshots.
+- Moving the cursor quickly across 50 files with quick view on never blocks navigation; directory totals stream in
+  and cancel when the cursor moves on; a binary shows the info card.
+- (Manual, owner) A 1 GB log opens instantly in hex mode and `End` is instant; typing in a 5,000-line Python file
+  with highlighting on feels no slower than with it off.
 
-**Tests:** unit — detection fixtures (utf-8/1251/latin-1/koi8), hex search, replace-with-groups; integration — quick-view follows cursor, encoding menu flow.
+**Tests:** unit — hex row formatting, mode-switch position math, detection golden set (UTF-8, UTF-8 with BOM,
+UTF-16LE, cp1251, koi8-u; at least 95 % correct), invalid bytes keeping offsets right, text/regex/hex scanners and
+the regex budget, replace with groups, EOL conversion on save, lexer selection and the size threshold; integration
+(Pilot) — `F4`/`F7`/`Shift+F8` flows in the viewer, find/replace flows in the editor, the modified-buffer re-decode
+prompt, quick view following the cursor with a fake clock; lint green.
 
 ### v1.6 — Find file and content search
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** `Alt+F7` — the classic answer to "where is it?", with modern content search underneath.
+**Goal:** `Alt+F7` answers "where is it?", by name and by content, without freezing the UI.
+
+Implements F1.21 (find file).
 
 **Tasks:**
-- [ ] Find file dialog: masks (v1.1 engine), start dir, subdirs toggle, optional content substring/regex.
-- [ ] Content search: delegate to `ripgrep` when present (encoding-aware fallback in Python otherwise).
-- [ ] Results list: navigate → jump panel to file; foundation shaped for a v3+ temp panel.
-- [ ] Async with live count + cancel.
+- The find dialog, `Alt+F7` in panel context: masks (v1.1 engine), the root (active directory or a typed path),
+  subdirectories with an optional depth, optional content search (plain or regex, case toggle, encoding-aware
+  through the v1.5 detection), size and date quick filters; every input has history (v1.4); the last query is
+  restored on the next `Alt+F7`.
+- `mycom/fs/search.py`: content search delegates to `rg` (`--json`) when it is on `PATH` and the options map to its
+  flags; otherwise an internal scanner in a worker; both return the same match set.
+- Results stream into the dialog's list as they are found (`path:line  text`), with progress (directories scanned,
+  matches) and a Cancel that stops the scan within 200 ms. `Enter` on a result moves the active panel to the file
+  and puts the cursor on it; `F3`/`F4` view or edit it in place; `Ctrl+Enter` continues a stopped search. The list
+  stays a dialog in v1 (the temp panel is v3+).
 
-**DoD:** finding `*.py` containing a pattern across a large tree streams results with a responsive cancel; jump lands the panel on the hit.
+**DoD:**
+- A name search over 100,000 files streams results and finishes without freezing the UI.
+- A content regex finds fixture strings inside cp1251 files.
+- The `rg` backend and the internal scanner return the same matches on the fixture corpus.
+- `Enter` on a result lands the panel cursor on that file; Cancel stops within 200 ms.
+- (Manual, owner) On a real source tree (this repository plus a large `node_modules`) a content search stays
+  responsive and Cancel is immediate.
 
-**Tests:** unit — query builder (rg args, fallback), result parsing; integration — fixture-tree searches incl. cancellation.
+**Tests:** unit — the `rg` argument builder and JSON parser, the internal scanner (encodings, regex, binary skip),
+the equivalence of both backends on a fixture corpus, size/date filters; integration (Pilot) — search, stream,
+cancel, jump, `F3` from a result, the restored last query; lint green.
 
 ### v1.7 — Archives
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** archives behave like directories — browse in, copy out, create new — without leaving the panels.
+**Goal:** archives behave like directories: browse in, view, copy out, and create new ones without leaving the
+panels.
 
-**Tasks:**
-- [ ] Archive panel provider: enter zip/tar(.gz/.bz2/.xz) as a virtual read-only panel (stdlib `zipfile`/`tarfile`); nested navigation, viewer works on members.
-- [ ] Extract: `F5` from inside an archive copies members out through the normal operation engine (progress, conflicts).
-- [ ] Create: `Shift+F1` packs the selection (zip/tar.gz) with progress.
-- [ ] 7z read via `py7zr` if installed (optional extra), degrade gracefully.
-
-**DoD:** enter a 10k-member zip instantly, view a member, extract a subtree with progress and conflicts; create an archive from a selection and get byte-correct content.
-
-**Tests:** unit — virtual listing mapping, path safety (zip-slip refusal); integration — browse/extract/create round-trips on fixtures.
-
-### v1.8 — Menus and theming
-
-**Status:** ⬜ not started.
-
-**Goal:** discoverability and identity: the F9 menu bar and a real theme system.
+Implements F1.28 (archive browsing) and F1.29 (create and extract), and completes F1.13's `.zip` → archive rule.
 
 **Tasks:**
-- [ ] F9 menu bar + popup menus (dialog-kit based): every feature reachable through menus, generated from the same command registry as keys (labels show shortcuts).
-- [ ] Theme system: themes as data files; ship "Far classic blue" (default) + one dark and one light-terminal-safe alternative; live switch; 256-color audit.
-- [ ] Help screen (`F1`): generated keymap reference (full help system stays v3+).
+- A panel provider seam: a panel lists `FileEntry` snapshots from a provider — `LocalProvider` (today's code) or
+  `ArchiveProvider`. The seam change updates ARCHITECTURE §Panels and gets a contract test.
+- `mycom/fs/archive.py`: zip, tar, tar.gz/tgz, tar.bz2 and tar.xz through the standard library; 7z through
+  `py7zr` as an optional extra (`mycom[7z]`), and a clear message when it is missing. The central directory is read
+  once; subdirectories open instantly; `..` at the archive root returns to the real directory.
+- `Enter` on an archive enters it (the shipped association rule); `F3`/`F4` (read-only) extract the member to a
+  temp cache that is removed on exit; one level of nested archive works through temp extraction.
+- `F5` inside an archive extracts the selection to the passive panel through the operation engine (progress,
+  conflicts, recovery). Member paths that would escape the target (`../`, absolute paths, zip-slip) are refused.
+- Encrypted archives ask for the password, cached for the session per archive, never written to the DB or logs; a
+  wrong password asks again; Cancel leaves the archive cleanly.
+- Create, `Shift+F1` on a selection: format (zip, tar.gz, tar.xz, 7z with the extra), name (defaulted from the
+  directory or the selection), compression level, "delete files after" (off by default); progress in entries and
+  bytes; Cancel removes the partial archive.
+- Extract, `Shift+F2` on an archive under the cursor: target (default the passive panel), "with full paths".
+- A corrupt archive shows an error dialog and the panel stays on the real directory.
 
-**DoD:** every roadmap feature is reachable via F9; switching themes recolors the whole app live with zero hard-coded colors remaining (audited).
+**DoD:**
+- Every listed format browses and extracts a fixture byte-identical, with mtimes restored where the format keeps
+  them.
+- A 10,000-member zip lists in under a second; a member opens in the viewer.
+- Create a zip from a 500-file selection, extract it elsewhere: the tree diff is clean, unicode names and spaces
+  included; Cancel mid-create leaves no partial file.
+- A zip-slip fixture is refused; a corrupt archive shows the error and nothing changes.
+- The temp cache is gone after exit.
+- (Manual, owner) Compressing 1 GB keeps the UI responsive with live progress; a password-protected zip opens
+  after the password and asks again after a wrong one.
 
-**Tests:** unit — menu generation from the registry (drift impossible), theme file parsing/fallback; integration — menu navigation key flows.
+**Tests:** unit — listing mapping for each format, path safety (zip-slip, absolute, `..`), password caching rules
+(never persisted), the temp-cache lifecycle, the provider contract; integration — browse/view/extract/create
+round-trips on fixtures, conflict during extraction, cancelled creation, `Enter` on `.zip`; 7z tests skip without
+the extra; lint green.
+
+### v1.8 — Menus, themes, help
+
+**Status:** ⏳ planned.
+
+**Goal:** every feature is discoverable from the F9 menus, and the look is a choice: three themes, user themes,
+live switching.
+
+Implements F1.24 (menu bar), F1.23 (theming) and the keymap-reference part of F2.15 (help).
+
+**Tasks:**
+- The F9 menu bar — **Left / Files / Commands / Options / Right**, the FAR layout — on the dialog kit, generated
+  from the keymap registry: each `Command` gains its menu placement (menu, group, order), and the menu shows its
+  live shortcut. Left/Right hold view mode, sort, re-read and the locations menu for that panel. Arrows, hotkey
+  letters, `Enter` and `Esc` navigate; the mouse works. Invoking an item runs the same action as its key.
+- Themes as TOML files: `mycom/themes/far-classic.toml` (the current palette, moved out of `theme.py`),
+  `dark-modern.toml` and `light.toml`, plus user themes in `~/.config/mycom/themes/`, each with a `base` it
+  inherits from. Keys cover panels, dialogs, menus, viewer and editor, highlighting groups (v1.1) and syntax tokens
+  (v1.5); every key has a 256-colour fallback.
+- Theme picker at `F9 → Options → Theme`: applies live, without restart; the choice is kept in the state DB
+  (`config.toml` stays user-authored).
+- Help, `F1`: a generated keymap reference per context (panel, viewer, editor, dialog) from the registry; the full
+  help system is v3+.
+- Audits: no hard-coded colour left in widget code (a test greps for colour literals outside the themes) and no
+  user-facing action missing from the menus.
+
+**DoD:**
+- Every P0/P1 action shipped so far appears exactly once in the menus with its live shortcut; changing a binding
+  in `[keybindings]` changes the menu label.
+- Switching themes recolours everything live with no restart and no leftover colours.
+- A user theme overriding two keys inherits the rest from its base.
+- `F1` shows the reference for the current context.
+- (Manual, owner) All three themes read well on a 256-colour terminal (`TERM=xterm-256color`, tmux) and on
+  truecolor iTerm2.
+
+**Tests:** unit — menu generation from the registry (an action without a placement fails the test), theme parsing,
+inheritance and fallback, a contrast check of each theme's 256-colour fallback pairs, the colour-literal audit;
+integration (Pilot) — F9 traversal with arrows and hotkeys, invoking an item equals pressing its key, live theme
+switch, `F1` per context; lint green.
 
 ### v1.9 — Public release
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
 **Goal:** package and publish the complete orthodox file manager — the first public release.
 
-Release engineering, formerly the last task of the agent-embedding phase, is its own phase since the AI layer moved to v2: the first public release ships the complete file manager, and v2 phases ship as updates to the published package. Implements the Phase 1 exit gate of the PHASE1 spec, minus its AI items, which move to v2.
+Release engineering, formerly the last task of the agent-embedding phase, is its own phase since the AI layer moved
+to v2: the first public release ships the complete file manager, and v2 phases ship as updates to the published
+package. Implements the Phase 1 exit gate of the PHASE1 spec without its AI items, which move to v2, and the full
+criteria of F1.27 (logging) except AI redaction.
 
 **Tasks:**
-- [ ] Packaging: PyPI (wheel + sdist), install path via `pipx` and `uv tool install mycom`, Homebrew formula.
-- [ ] Logging framework, full F1.27 criteria (rotation, subsystem loggers, crash handler with report file, `--log-level` flag); the AI prompt/key redaction part is verified in v2.1.
-- [ ] Exit gate: no P0 regressions; at least 3 external testers on the daily-driver workflow; clean run with no network.
-- [ ] Release notes (including the F1.7 trash-default change and Windows limitations) + README + docs site refresh → **first public release**.
+- Packaging: `pyproject.toml` metadata for PyPI (classifiers, URLs, readme, the `mycom` entry point, the `7z`
+  extra); `uv build` produces a wheel and an sdist that install and start in a clean virtualenv; the install path
+  `uv tool install mycom` and `pipx install mycom`; a Homebrew formula in a tap repository.
+- Logging, F1.27 in full (`mycom/logging_setup.py`): a rotating file in the state directory capped at 10 MB in
+  total, subsystem loggers (`fs.ops`, `ui`, `console`, `archive`), `MYCOM_LOG_LEVEL` / `MYCOM_LOG_FILE` and a
+  `--log-level` command-line flag, and a crash handler that writes a traceback report file and shows a dialog
+  pointing to it instead of a raw traceback over the TUI. A redaction filter for secrets is in place; its AI part
+  (prompts, API keys) is verified in v2.1.
+- Exit gate: the full suite green with no P0 regression; a clean run with no network; at least three external
+  testers do the daily-driver workflow and their findings are fixed or recorded with a home.
+- Release notes, including the F1.7 change (`F8` now moves to the trash) and the Windows limitations; README and
+  the docs site refreshed (`mkdocs build --strict`) → **first public release**.
 
-**DoD:** `uv tool install mycom` and `pipx install mycom` work on a clean macOS and Linux machine; the Homebrew formula installs and runs; the exit-gate checklist is complete.
+**DoD:**
+- The built wheel installs into a clean virtualenv and starts headless; `mycom --log-level debug` writes a readable
+  trace of a copy operation; a forced crash produces the report file and the dialog; the log never exceeds its cap.
+- (Manual, owner) `uv tool install mycom` and `pipx install mycom` work on a clean macOS and a clean Linux machine;
+  the Homebrew formula installs and runs.
+- (Manual, owner) The upload to PyPI and the tap update are done by the owner.
+- (Manual, owner) Three external testers complete the workflow; the exit-gate checklist in
+  [feature-coverage.md](feature-coverage.md) (Part 2, v1.9) is complete.
 
-**Tests:** unit — F1.27 log rotation and crash-report writer; integration — install from the built wheel into a clean virtualenv and start the app headless; manual — clean-machine install on macOS + Linux, external tester sessions.
+**Tests:** unit — log rotation and the size cap, subsystem logger names, the `--log-level` flag, the crash-report
+writer, the redaction filter on fixture records; integration — install the built wheel into a clean virtualenv and
+start the app through Pilot; lint green.
 
 ---
 
 ## v2 — The AI layer: command palette, Claude Code, context-aware assistant, agent host
 
-**Progress:** 0 of 4 phases shipped; starts after v1 is complete.
+The two modules that make MyCom more than a FAR heir, built on the complete file manager: natural language → shell
+command (palette), the coding agent one keystroke away, then a context-aware assistant (chat sidebar,
+explain/summarize, smart selection, cost guardrails) and a real agent host (headless runner → Agent SDK embedding
+with TUI permission prompts). Scope: the AI features of Phase 0 (F0.17–F0.19) and Phase 1 (F1.30–F1.37). Depends
+on: v0; v1 for the F9 menus (v1.8), the FS watchers (v1.2), the clipboard (v1.2), the masks engine (v1.1) and the
+logging redaction filter (v1.9). Moved here from v0/v1 by decision on 2026-12-11: v2.1 was v0.7, v2.2 was v0.8,
+v2.3 was v1.9, v2.4 was v1.10 (its release-engineering task is now v1.9).
 
-The two modules that make MyCom more than a FAR heir, built on the complete file manager: natural language → shell command (palette), the coding agent one keystroke away, then a context-aware assistant (chat sidebar, explain/summarize, smart selection, cost guardrails) and a real agent host (headless runner → Agent SDK embedding with TUI permission prompts). Scope: the AI features of Phase 0 (F0.17–F0.19) and Phase 1 (F1.30–F1.37). Depends on: v0; v1 for the F9 menus (v1.8), the FS watchers (v1.2), and the masks engine (v1.1). Moved here from v0/v1 by decision on 2026-12-11: v2.1 was v0.7, v2.2 was v0.8, v2.3 was v1.9, v2.4 was v1.10 (its release-engineering task is now v1.9).
+**Success criterion:** with an API key and Claude Code installed, the owner does a day of work where the palette
+writes the shell commands, the chat answers questions about the open directory and an embedded agent session
+makes an approved change — and with no key, no `claude` and no network the same build behaves exactly like v1
+(the Phase 1 exit gate's AI item).
+
+**Out of scope for v2:**
+- The AI maturity set (v3+): AI rename, editor AI actions, semantic search, the live diff review pane, the agent
+  session manager, background agent tasks with notifications.
+- Any AI call the user did not start: no background indexing, no telemetry, no network traffic from a non-AI
+  session.
+- Executing a generated command or an agent tool call without an explicit user action.
 
 ### v2.1 — AI foundation: provider config + command palette
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** the first AI feature — natural language becomes a shell command, never executed without explicit consent — on an AI layer the whole product can trust.
+**Goal:** natural language becomes a shell command, never executed without explicit consent, on an AI layer the
+whole product can trust.
 
-Implements F0.17 (provider config & offline degradation) and F0.18 (AI command palette). Everything goes through the `LLMClient` seam; the app remains fully functional with no key and generates zero network traffic unless AI is invoked.
+Implements F0.17 (provider config and offline degradation), F0.18 (AI command palette) and the AI redaction part of
+F1.27.
 
 **Tasks:**
-- [ ] `LLMClient` seam over the Anthropic SDK: streaming, adaptive thinking defaults, model from config (default `claude-opus-5`); mockable; the core never imports the SDK directly.
-- [ ] Credentials: `ANTHROPIC_API_KEY` env → OS keychain (set via in-app command); never plaintext config. Unconfigured AI entry point → one-time setup dialog, not an error.
-- [ ] Offline rule enforced by design: no AI object constructed until first invocation; tcpdump-clean non-AI sessions.
-- [ ] Palette (`Ctrl+Space`): intent input → streamed response with proposed command + one-line explanation + danger level; context sent: OS, shell, CWD, selected file *names*, truncated listing — never file contents in v2.1 (the v2.3 sidebar reads contents on demand).
-- [ ] Danger heuristics: recursive delete, `chmod -R`, `dd`, `sudo`, pipe-to-shell → red flag + explicit extra warning before Run is possible.
-- [ ] Actions: Run (via the v0.5 pipeline) / Edit (insert into command line) / Copy / Cancel; API errors inline, palette stays usable.
-- [ ] Structured output for `{command, explanation, danger}` via `output_config.format`.
+- `mycom/ai/client.py`: the `LLMClient` protocol (`stream(...)` yielding text deltas and a final structured result,
+  `count_tokens(...)`) and `AnthropicClient`, the only module that imports `anthropic`, imported lazily on first
+  use. Streaming, adaptive thinking, the model from `[llm] model` — its pre-pivot default `claude-sonnet-4-6` is
+  replaced by the current Opus (`claude-opus-5-5` as of 2026-12). A `FakeLLMClient` for tests.
+- Credentials (`mycom/ai/credentials.py`, `mycom/platform/keychain.py` with the `keyring` package): the env var
+  named by `[llm] api_key_env`, otherwise the OS keychain entry; never plaintext config. "AI: set API key" (`F9 →
+  Options`) stores it in the keychain; the next AI call uses it without restart.
+- Offline rule by design: no AI object exists before the first AI invocation; an unconfigured entry point shows a
+  one-time setup dialog; an invalid key shows a friendly authentication dialog with the fix.
+- The palette, `Ctrl+Space`, on the dialog kit: an intent input; the context builder sends OS, shell, the active
+  directory, the selected *names* and a truncated listing (`[llm] max_context_files`), never file contents; the
+  response streams in and ends as structured output `{command, explanation, danger}` (`output_config.format`);
+  `Esc` cancels mid-stream.
+- `mycom/ai/danger.py`: a local classifier for recursive delete, `chmod -R`, `dd`, `mkfs`, `sudo`, redirection onto
+  devices and pipe-to-shell; it can raise the model's danger level, never lower it. A dangerous command is shown in
+  red and needs an extra confirmation before Run is possible.
+- Actions: Run (through the console pipeline of v0.5), Edit (into the command line), Copy (v1.2 clipboard), Cancel;
+  nothing runs without Run; API errors (network, rate limit, refusal) show inline and the palette stays usable.
+- Logging redaction verified for AI: prompts are not logged unless `[llm] log_prompts = true`, and API keys never
+  appear at any level.
+- Menu entries (`F9 → Commands`) and keys through the registry.
 
-**DoD:** the 10-case golden set (list/find/archive/rename/git) produces commands that run correctly in panel context; nothing ever executes without explicit Run; offline invocation degrades to a clear inline error.
+**DoD:**
+- With no key, every non-AI feature works and invoking the palette shows the setup dialog, not a traceback; after a
+  full non-AI session `anthropic` has not been imported.
+- Nothing executes without an explicit Run; `Esc` at any point runs nothing; "delete everything here" shows the red
+  warning before Run is possible.
+- Selected names with spaces and quotes appear correctly quoted in generated commands.
+- Offline, the palette shows an inline error within the timeout and the app stays usable.
+- (Manual, owner) The 10-case golden set (list, find, archive, rename, git) against the real API produces commands
+  that run correctly in the panel's directory; first tokens appear within 2 s.
+- (Manual, owner) `tcpdump` during a non-AI session shows no outbound connection from the app; a key set through
+  the keychain works without restart.
 
-**Tests:** unit — danger classifier, context builder (quoting/spaces), structured-output parsing against a mock `LLMClient`; integration — palette flow with mocked streaming (first tokens < 2 s asserted via fake clock); zero paid calls in CI.
+**Tests:** unit — the danger classifier, the context builder (quoting, spaces, truncation), structured-output
+parsing and validation, credentials resolution order with a fake keychain, the redaction filter on AI records, the
+lazy import; integration (Pilot) — the palette flow against `FakeLLMClient` with streamed chunks and a fake clock
+(Run, Edit, Copy, Cancel, `Esc` mid-stream, inline errors, the setup dialog); zero paid calls; lint green.
 
 ### v2.2 — Open Claude Code here
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** the second AI feature — the coding agent one keystroke away from any directory.
+**Goal:** the coding agent one keystroke away from any directory, with the panels showing its changes when it
+exits.
 
-Implements F0.19. The cheapest possible Claude Code integration with immediate value: suspend the TUI, hand the terminal to `claude` in the active panel's directory, resume and refresh when it exits.
+Implements F0.19. The cheapest Claude Code integration with immediate value: suspend the TUI, hand the terminal to
+`claude` in the active panel's directory, resume and refresh when it exits.
 
 **Tasks:**
-- [ ] `Ctrl+K` and an F9-menu entry (menus exist since v1.8): launch `claude` in the active panel dir via suspend/attach; full colors, resize, Ctrl+C owned by `claude`.
-- [ ] On exit: resume TUI, refresh both panels (the agent likely changed files).
-- [ ] Binary discovery on `PATH`; absent → informative install dialog (docs link), no crash, no dead menu item.
-- [ ] Config option: launch in an external terminal instead (macOS Terminal/iTerm, `$TERMINAL` on Linux).
-- [ ] Release notes + README refresh: all Phase 0 features (F0.1–F0.19) are now shipped.
+- Chord keys in the keymap registry (`ctrl+k c`, later `ctrl+k t` and `ctrl+k a`): the key bar shows the pending
+  prefix; the registry change updates ARCHITECTURE §Keymap and its contract test.
+- `mycom/claude_code/launcher.py`: `Ctrl+K C` and `F9 → Commands → Claude Code here` launch `claude` in the active
+  panel's directory through `App.suspend()` (the same mechanism as the command line): full colours, resize, and
+  `Ctrl+C` belong to `claude`. On exit the TUI resumes and both panels refresh.
+- Binary discovery on `PATH` (`shutil.which`); when it is missing, a dialog explains how to install Claude Code with
+  the documentation link — no crash and no dead menu item.
+- `[claude_code] launch = "inline" | "external"`: external opens a new terminal window instead (macOS Terminal or
+  iTerm, `$TERMINAL` on Linux); the panels refresh through the v1.2 watchers.
+- Release notes and README: every Phase 0 feature (F0.1–F0.19) is now shipped.
 
-**DoD:** a session starts in the correct directory, runs fully interactively, and on exit the panels show the agent's changes without manual refresh; missing binary degrades gracefully; works under tmux and plain terminals on macOS + Linux.
+**DoD:**
+- A fake `claude` that creates a file: after it exits, the file is in the panel without a manual refresh.
+- Without `claude` on `PATH`, the install dialog appears and the app state is unchanged.
+- (Manual, owner) A real `claude` session starts in the active panel's directory (`pwd` inside it), works fully
+  interactively with colours, resize and `Ctrl+C`, and on exit the panels show its changes — under tmux and in a
+  plain terminal, on macOS and on Linux.
+- (Manual, owner) The external-terminal option opens Terminal/iTerm on macOS and `$TERMINAL` on Linux.
 
-**Tests:** unit — binary discovery, launch-command construction (internal/external); integration — fake `claude` script round-trip (creates a file → panels show it); manual matrix — real `claude` in tmux/plain on macOS + Linux.
+**Tests:** unit — chord resolution in the registry, binary discovery, launch-command construction (inline and
+external, per platform); integration — a fake `claude` script round-trip through the suspend path, the
+missing-binary dialog, the menu entry; lint green.
 
 ### v2.3 — AI II: chat sidebar, explain/summarize, smart selection, guardrails
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** the AI layer becomes context-aware and cost-safe — the assistant sees what you see.
+**Goal:** the assistant sees what you see, and it cannot run up a bill unnoticed.
+
+Implements F1.30 (cost guardrails), F1.31 (explain/summarize), F1.32 (smart selection), F1.33 (chat sidebar) and the
+usage-display part of F0.17. The guardrails come first: every AI feature, the v2.1 palette included, goes through
+them.
 
 **Tasks:**
-- [ ] Chat sidebar: a toggleable pane with streamed conversation; context = current dir, selection, viewed file (names + on-demand contents with size caps); prompt caching for the static context prefix.
-- [ ] Explain/summarize: from panel (`file/dir`) or viewer (current file) → streamed into a viewer pane.
-- [ ] Smart selection: natural language → structured-output selection predicate (v1.1 masks + size/date ranges) previewed before applying; applies through the v0.3 selection model.
-- [ ] Cost guardrails: `count_tokens` preflight for large contexts, per-session token budget with a visible meter, hard stop + dialog at the cap.
-- [ ] All features honor the offline rule and the `LLMClient` seam.
+- `mycom/ai/gateway.py`: the one entry point for every AI call. It counts input, output and cache tokens from the
+  API's `usage` fields, prices them from a pricing table kept as data, and stores per-session and per-day totals in
+  a new `ai_usage` table (state DB migration). Every AI surface shows a footer (`session: 41k tok · ~$0.31`). A soft
+  daily budget warns; a hard daily budget blocks the next request with an override dialog (the override is
+  logged). A payload estimated over 20,000 tokens gets a `count_tokens` preflight and a confirmation. The palette
+  moves onto the gateway.
+- The chat sidebar, `Alt+A`: a right-hand pane (the panels narrow) with a streamed Markdown conversation. Context
+  chips toggled per message: the active directory listing (truncated), the selected names, the file open in the
+  viewer or editor (content within a size cap). `/clear`, `/context` (shows exactly what would be sent), `/model`;
+  the stable context prefix is prompt-cached; `Esc` interrupts a stream and keeps the partial answer; "save
+  transcript" writes a Markdown file. Shell commands the chat proposes get the palette's Run / Edit / Copy and
+  danger rules; Run is always explicit.
+- Explain/summarize, `Alt+F3` on the cursor item and from the viewer: a file gets "what it does and how it is
+  built" (code) or a summary (documents); a directory gets an overview from names, sizes and the head of its README.
+  Text beyond the size cap is sampled from head and tail, and the output says so. A binary file shows the info card
+  and makes no API call. The result pane offers Copy, "Ask follow-up" (opens the sidebar with the same context) and
+  Close.
+- Smart selection: an AI mode in the `Gray +` dialog turns a criterion ("logs older than a week, but not gzipped")
+  into a structured predicate — masks (v1.1) plus size, date and attribute ranges — shown in plain words and
+  editable before it is applied; the predicate runs locally through the v0.3 selection model. File names leave the
+  machine only when the predicate cannot be derived without examples, and the dialog says so. Zero matches report
+  "nothing selected"; offline, the dialog works in mask mode.
 
-**DoD:** "select all logs older than a week" selects exactly those files after preview; summarize on a directory streams within 2 s; the budget meter stops a runaway session at the cap.
+**DoD:**
+- The usage counters match the API-reported `usage` across streaming and non-streaming calls in recorded fixtures;
+  the hard budget blocks with the override dialog; the preflight fires for an oversized context and Cancel sends
+  nothing; per-day counters reset at the date change.
+- `/context` shows exactly the payload, and a disabled chip is absent from the request.
+- A command proposed in the chat never runs without Run, and is flagged like in the palette.
+- The smart-selection golden set (10 criteria) produces predicates equal to a hand-written oracle on a fixture
+  tree, and the predicate is shown before applying.
+- Explain on a 500 MB log sends only the disclosed sample; on a binary it makes no call.
+- (Manual, owner) With the real API, "select all logs older than a week" selects exactly those files after the
+  preview; summarize on a directory starts streaming within 2 s; the second chat message with unchanged context
+  reports `cache_read_input_tokens > 0`; the sidebar reflows at 80 and 200 columns.
 
-**Tests:** unit — predicate schema validation/compilation, budget accounting, context assembly caps; integration — sidebar and smart-selection flows against a mock streaming client; zero paid CI calls.
+**Tests:** unit — usage accounting and pricing, budget states and the day rollover with a fake clock, the preflight
+threshold, the predicate schema validation and compilation, context assembly caps and chip filtering, head/tail
+sampling; integration (Pilot) — sidebar, explain and smart-selection flows against a fake streaming client,
+interruption with `Esc`, the budget dialogs; zero paid calls; lint green.
 
 ### v2.4 — Claude Code II: headless runner and Agent SDK embedding
 
-**Status:** ⬜ not started.
+**Status:** ⏳ planned.
 
-**Goal:** from "open a terminal for the agent" to "the agent is a first-class citizen of the file manager" — this phase completes the AI layer.
+**Goal:** the agent becomes a first-class part of the file manager: tasks run in a pane, sessions live inside the
+app, and every tool call it makes waits for the user's approval.
+
+Implements F1.34 (headless runner), F1.35 (Agent SDK session), F1.36 (context passing) and F1.37 (permission
+prompts as TUI dialogs). This phase completes the AI layer.
 
 **Tasks:**
-- [ ] Headless runner: `claude -p "<task>"` on the selection/cwd with `--output-format stream-json`; live progress rendered in a task pane; result into viewer; cancel kills the process group.
-- [ ] Agent SDK embedding (`claude-agent-sdk`): prompt box → agent session working in the active dir; streamed transcript pane (assistant text, tool calls, results).
-- [ ] Permission prompts: SDK permission callbacks surfaced as dialog-kit TUI dialogs (allow / deny with message), honoring the confirm-before-run principle; per-session "always allow" scoping.
-- [ ] Context passing: selected files / panel state injected into the session prompt.
-- [ ] Panels auto-refresh (v1.2 watchers) as the agent edits — the live-diff review pane itself stays v3+.
-- [ ] Release notes + README + docs site refresh: the AI layer is complete (Phase 1 AI features F1.30–F1.37 shipped).
+- `mycom/claude_code/runner.py`: `Ctrl+K T` asks for a one-shot task and runs `claude -p "<task>" --output-format
+  stream-json --verbose` in the active directory, in its own process group. A transcript pane renders assistant
+  text, tool calls as one-liners (`⚒ Edit src/app.py`) and the result; the panels refresh through the v1.2 watchers.
+  The task is foreground-modal and cancellable (`Esc` → confirm → the process group is terminated, no orphans
+  within 2 s). A summary line shows exit status, files touched, duration and cost when reported. A missing or
+  logged-out `claude` gets a guided dialog. The transcript stays viewable until the next task.
+- `mycom/claude_code/session.py` (`claude-agent-sdk` as the optional extra `mycom[agent]`): `Ctrl+K A` opens a
+  multi-turn session in the active directory through `ClaudeSDKClient`, with the working directory, allowed tools
+  and permission mode from `[claude_code]`. A conversation pane streams assistant text and tool activity; `Esc`
+  interrupts the current turn without ending the session; closing the pane ends it. Transcripts are saved to a new
+  `agent_sessions` table and can be reopened read-only. Without the extra, the menu entry is hidden and the key
+  shows an install dialog.
+- Context passing: a strip above the prompt shows what will be attached — the selected paths, the active and
+  passive directories, optionally the file open in the viewer or editor — each item toggleable; `@` autocompletes
+  entries from both panels (quoted, panel-relative or absolute); a "show prompt" toggle shows the composed prompt.
+  The app passes paths, never file contents; the agent reads files with its own tools.
+- Permission prompts: the SDK's `can_use_tool` callback raises a dialog-kit modal while the turn waits: the tool,
+  its concrete input (a diff preview for Edit and Write, the command line for Bash), and **Allow once · Allow
+  <tool> for this session · Deny** with an optional message passed back to the agent. Presets in `[claude_code]
+  permissions`: "ask for everything", "ask for writes and bash" (default), "auto-accept edits" — mapped to the
+  SDK's permission modes. Every decision is logged with the tool and a redacted summary.
+- Release notes, README and docs: the AI layer is complete (F1.30–F1.37 shipped); the Phase 1 exit gate's AI item
+  is verified — a clean run with no API key, no `claude` and no network.
 
-**DoD:** a headless task streams progress and lands its output in the viewer; an embedded session edits files only after TUI approval, with panels refreshing live.
+**DoD:**
+- Against a mock transport, an Edit request shows its diff before Allow; Deny with a message reaches the agent;
+  "Allow for session" stops further prompts for that tool until the session ends; a request arriving mid-stream
+  pauses the turn and resumes after the decision.
+- With three selected files, the composed prompt contains exactly those three paths; switching one off removes it.
+- Cancelling a runner task leaves no process from its group after 2 s.
+- With no API key, no `claude` binary and no network, the app behaves like v1 and every AI entry point shows its
+  setup or install dialog.
+- (Manual, owner) "Create a README describing this directory" as a headless task streams live and the README
+  appears in the panel without a refresh.
+- (Manual, owner) An embedded session takes a task and a follow-up correction in the same context, edits files only
+  after approval, and the panels refresh live — on macOS and on Linux.
 
-**Tests:** unit — stream-json parser, permission-callback bridging, context injection; integration — scripted SDK session with a mock transport exercising the full approve/deny matrix; manual — real end-to-end agent session on macOS + Linux.
+**Tests:** unit — the stream-json parser (text, tool use, result, errors), process-group cancellation with a fake
+`claude`, the permission-callback bridge (allow once, allow for session, deny with message), preset mapping to
+permission modes, context composition and `@` completion, transcript persistence; integration — a scripted SDK
+session over a mock transport exercising the full approve/deny matrix, the runner pane with a fake binary; zero
+paid calls; lint green.
 
 ---
 
 ## Future (v3+, not scheduled)
 
-Held in [far-spec/PYTHON_TUI_PHASE2_SPEC.md](far-spec/PYTHON_TUI_PHASE2_SPEC.md) with full acceptance criteria, deliberately out of this roadmap: panel filters, extended sorting, custom columns, tree/info panels, window stack (F12), settings UI, keybinding editor, folder/file compare, temp panel, SFTP panel, background operation queue, plugin API — and the AI maturity set: AI rename, editor AI actions, semantic search, the diff review pane, and the agent session manager. Opportunistic ideas (sort groups, xlat, process panel, Python user-snippets, localization beyond en/uk, an MCP server exposing panel state) live in the product scope §13.
+Held in [far-spec/PYTHON_TUI_PHASE2_SPEC.md](far-spec/PYTHON_TUI_PHASE2_SPEC.md) with full acceptance criteria,
+deliberately out of this roadmap: panel filters, extended sorting, custom columns, tree/info panels, window stack
+(F12), settings UI, keybinding editor, folder/file compare, temp panel, SFTP panel, background operation queue,
+plugin API — and the AI maturity set: AI rename, editor AI actions, semantic search, the diff review pane, and the
+agent session manager. Opportunistic ideas (sort groups, xlat, process panel, Python user-snippets, localization
+beyond en/uk, an MCP server exposing panel state) live in the product scope §13.

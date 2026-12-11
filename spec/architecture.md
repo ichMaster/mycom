@@ -178,7 +178,7 @@ mycom/
 └── utils/            # Pure helpers
 ```
 
-Migration from the pre-pivot codebase: `panels/`, `widgets/`, `operations/sort.py`, and `utils/fs.py` carry over (sort moves into `fs/`/`panels` semantics unchanged); `mycom/llm/` and `mycom/plugins/` (empty scaffolds of the old concept) are removed — the plugin system is superseded by the v2 plugin API decision, and AI lives in `ai/`. Dependencies: `pyte` is dropped (the PTY passthrough model doesn't emulate), `anthropic` moves behind the seam, `claude-agent-sdk`, `watchdog`, `send2trash`, `pyperclip`, `charset-normalizer`, `pygments` arrive with their phases as declared dependencies or extras.
+Migration from the pre-pivot codebase: `panels/`, `widgets/`, `operations/sort.py`, and `utils/fs.py` carry over (sort moves into `fs/`/`panels` semantics unchanged); `mycom/llm/` and `mycom/plugins/` (empty scaffolds of the old concept) are removed — the plugin system is superseded by the v3+ plugin API decision, and AI lives in `ai/`. Dependencies: `pyte` is dropped (the PTY passthrough model doesn't emulate), `anthropic` moves behind the seam, `claude-agent-sdk`, `watchdog`, `send2trash`, `pyperclip`, `charset-normalizer`, `pygments` arrive with their phases as declared dependencies or extras.
 
 ## Testing and CI
 

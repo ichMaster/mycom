@@ -69,5 +69,6 @@ unterminated '['
 |---|---|
 | `unterminated '['` | a class is opened but never closed |
 | `empty character class` | `[]` or `[!]` |
+| `bad character range` | a range whose ends are reversed, such as `[z-a]` |
 | `second '|'` | more than one exclude separator |
 | `empty mask` | two separators in a row, or a separator at the start |

@@ -219,7 +219,12 @@ def _translate(mask: str, is_path: bool, column: int, text: str) -> str:
             if negate:
                 body = body[1:]
             escaped = "".join("-" if c == "-" else re.escape(c) for c in body)
-            out.append(f"[{'^' if negate else ''}{escaped}]")
+            class_regex = f"[{'^' if negate else ''}{escaped}]"
+            try:
+                re.compile(class_regex)
+            except re.error as exc:  # e.g. a reversed range, "[z-a]"
+                raise MaskError("bad character range", text, column + i) from exc
+            out.append(class_regex)
             i = end
         else:
             out.append(re.escape(ch))

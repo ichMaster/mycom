@@ -152,3 +152,20 @@ async def test_deselect_dialog_also_validates(tmp_path):
         await pilot.pause()
         assert app.screen is dialog
         assert dialog.error_text.endswith("second '|'")
+
+
+@pytest.mark.asyncio
+async def test_reversed_range_shows_caret_error_instead_of_crashing(tmp_path):
+    """Code review v1.1, finding 1."""
+    app = MyComApp()
+    async with app.run_test() as pilot:
+        app.active_panel.navigate_to(tmp_path)
+        await pilot.pause()
+        await pilot.press("plus")
+        await pilot.pause()
+        dialog = app.screen
+        dialog.query_one("#input").value = "[z-a]"
+        await pilot.press("enter")
+        await pilot.pause()
+        assert app.screen is dialog
+        assert dialog.error_text == "[z-a]\n^\nbad character range"

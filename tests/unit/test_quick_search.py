@@ -87,3 +87,9 @@ def test_ten_thousand_names_keystroke_timing_is_reported(capsys):
     with capsys.disabled():
         print(f"\n[quick search] 10,000 names, one keystroke: {elapsed_ms:.1f} ms")
     assert len(matches) == 5_000
+
+
+def test_reversed_range_pattern_matches_nothing():
+    """Code review v1.1, finding 1: typing "[z-a]" raised re.error from on_key."""
+    assert pattern_masks("[z-a]") is None
+    assert find_matches(NAMES, "[z-a]") == []

@@ -154,6 +154,10 @@ ERROR_CASES = [
     (";*.py", 0, "empty mask"),
     ("*.py, ,*.md", 6, "empty mask"),
     ("*|*.bak;;x", 8, "empty mask"),
+    # code review v1.1, finding 1: a reversed range used to escape as re.error
+    ("[z-a]", 0, "bad character range"),
+    ("*.py;x[Z-a]", 6, "bad character range"),
+    ("|a[!9-0]", 2, "bad character range"),
 ]
 
 

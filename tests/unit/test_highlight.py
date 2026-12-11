@@ -281,3 +281,14 @@ def test_file_entry_is_broken_link_defaults_to_false():
         name="a", path=Path("a"), is_dir=False, is_symlink=False, size=0, modified=0, permissions=0
     )
     assert entry.is_broken_link is False
+
+
+def test_reversed_range_in_a_user_rule_falls_back_instead_of_crashing(tmp_path):
+    """Code review v1.1, finding 1: re.error escaped load_rules at startup."""
+    path = tmp_path / "highlight.toml"
+    path.write_text(
+        '[[rule]]\nname = "a"\nmasks = "[z-a]"\nnormal = "hl-dir"\nselected = "hl-dir"\n'
+    )
+    rules = load_rules(path)
+    assert rules.source == "shipped"
+    assert "bad character range" in rules.notice

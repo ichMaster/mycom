@@ -1,6 +1,27 @@
 MyCom — Release History
 =======================
 
+Version 1.1.0 (2026-12-11)
+---------------------------
+- Phase v1.1 — file masks engine, quick search, highlighting (MC-041..MC-045)
+- One FAR mask language for every name-matching feature: ;/, separated masks, an exclude
+  section after |, ?, [a-z] / [!a-z] classes, ** in path masks, case-insensitive; a malformed
+  mask reports the column of the bad token (docs/masks.md)
+- Select/deselect by mask (Gray + / Gray -) use the engine; a malformed mask is shown under the
+  input with a caret and the dialog stays open (new InputDialog validator hook)
+- Highlighting groups: FAR-style colours for broken links, hidden files, directories,
+  executables, archives and temporary files, as rules in mycom/data/highlight.toml; a user
+  ~/.config/mycom/highlight.toml replaces them, and a bad file falls back with a notice
+- Quick search: Alt+<letter> jumps to matching names as you type, Ctrl+Enter cycles with
+  wrap-around, an overlay shows the pattern and match count (red with no match)
+- Panel footer: file/dir totals, selection summary and the volume's real free/total space in
+  both panels, shrinking in a fixed order at narrow widths
+- FileEntry gains is_broken_link; name cells render as Rich Text (names with "[" are literal)
+- Code review: a reversed class range ([z-a]) no longer crashes the mask dialog, startup or
+  quick search; faster highlight resolution; the footer is measured in terminal cells; a
+  listing reload ends a quick search. 3 LOW findings deferred (v1.2, v1.8, polish)
+- The cross-device move cancellation test is deterministic (no longer flaky under load)
+
 Version 0.6.1 (2026-08-03)
 ---------------------------
 - HARDEN sweep (end of the v0.1-v0.6 run): fixed the one outstanding deferred MEDIUM finding

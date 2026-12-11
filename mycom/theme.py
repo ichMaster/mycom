@@ -69,6 +69,13 @@ HIGHLIGHT_STYLES: dict[str, str] = {
 
 _HL_FOREGROUNDS = (HL_DIR_FG, HL_EXEC_FG, HL_ARCHIVE_FG, HL_TEMP_FG, HL_HIDDEN_FG, HL_BROKEN_FG)
 
+# Quick search overlay (F1.1): FAR's black-on-cyan search box, and white on
+# dark red when the pattern matches nothing.
+QS_BG = "#008080"
+QS_FG = "#000000"
+QS_NOMATCH_BG = "#800000"
+QS_NOMATCH_FG = "#ffffff"
+
 # Every themed (foreground, background) pair actually rendered together —
 # the set test_theme.py checks for post-downgrade distinctness.
 FG_BG_PAIRS: tuple[tuple[str, str], ...] = (
@@ -88,6 +95,8 @@ FG_BG_PAIRS: tuple[tuple[str, str], ...] = (
     *((fg, PANEL_BG) for fg in _HL_FOREGROUNDS),
     *((fg, CURSOR_BG) for fg in _HL_FOREGROUNDS),
     (SELECTED_FG, CURSOR_BG),
+    (QS_FG, QS_BG),
+    (QS_NOMATCH_FG, QS_NOMATCH_BG),
 )
 
 FAR_CLASSIC_THEME = Theme(
@@ -124,5 +133,9 @@ FAR_CLASSIC_THEME = Theme(
         "dialog-input-bg": DIALOG_INPUT_BG,
         "dialog-input-fg": DIALOG_INPUT_FG,
         "dialog-error-fg": DIALOG_ERROR_FG,
+        "qs-bg": QS_BG,
+        "qs-fg": QS_FG,
+        "qs-nomatch-bg": QS_NOMATCH_BG,
+        "qs-nomatch-fg": QS_NOMATCH_FG,
     },
 )

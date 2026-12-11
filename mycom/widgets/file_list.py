@@ -90,6 +90,7 @@ class FileList(DataTable):
         super().__init__(**kwargs)
         self._current_path: Path = Path.cwd()
         self._entries: list[dict] = []
+        self._display_names: list[str] = []
         self._view_mode: ViewMode = ViewMode.FULL
         self._brief_columns: int = 1
         self._brief_names: list[str] = []  # icon+name (or "..") in grid reading order
@@ -161,6 +162,7 @@ class FileList(DataTable):
         """
         self._current_path = path
         self._entries = entries
+        self._display_names = [entry["name"] for entry in self._ordered(entries)]
         if selected is not None:
             self._selected_names = selected
         if self._view_mode is ViewMode.BRIEF:
@@ -221,6 +223,13 @@ class FileList(DataTable):
                     cell = ""
                 cells.append(cell)
             self.add_row(*cells)
+
+    @property
+    def display_names(self) -> list[str]:
+        """Entry names in display order (directories first), without "..".
+
+        The order the cursor walks — quick search matches over this list."""
+        return self._display_names
 
     @property
     def current_path(self) -> Path:

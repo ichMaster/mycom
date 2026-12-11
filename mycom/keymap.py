@@ -25,6 +25,10 @@ class Command:
     slot: int | None = None
 
 
+QUICK_SEARCH_KEYS: tuple[str, ...] = tuple(
+    f"alt+{ch}" for ch in "abcdefghijklmnopqrstuvwxyz0123456789" if ch != "8"
+)
+
 DEFAULT_COMMANDS: tuple[Command, ...] = (
     Command("help", ("f1",), "panel", "Help", slot=1),
     Command("view", ("f3",), "panel", "View", slot=3),
@@ -69,6 +73,12 @@ DEFAULT_COMMANDS: tuple[Command, ...] = (
     Command("editor_save_as", ("shift+f2",), "editor", "SaveAs"),
     Command("editor_close", ("f10", "escape"), "editor", "Quit", slot=10),
     Command("edit_external", ("alt+f4",), "panel", "ExtEdit"),
+    # Quick search (F1.1): Alt+<letter or digit> starts it with that character.
+    # Alt+8 stays select_invert (FAR's Gray * alternative).
+    Command("quick_search", QUICK_SEARCH_KEYS, "panel", "QSearch"),
+    Command("quick_search_next", ("ctrl+enter",), "quick_search", "Next"),
+    Command("quick_search_back", ("backspace",), "quick_search", "Back"),
+    Command("quick_search_end", ("escape",), "quick_search", "End"),
 )
 
 

@@ -12,6 +12,7 @@ from textual.widgets import Static
 from mycom.operations.sort import SORT_FIELDS, sort_entries
 from mycom.panels.base import BasePanel, PanelMode
 from mycom.panels.highlight import RuleSet
+from mycom.panels.quick_search import find_matches, landing, next_match
 from mycom.panels.views import ViewMode
 from mycom.utils.fs import FileEntry, format_date, format_permissions, format_size, list_directory
 from mycom.utils.masks import MaskSet, compile_masks
@@ -40,6 +41,20 @@ class FileBrowserPanel(BasePanel):
         background: $panel-bg;
         color: $panel-fg;
     }
+    FileBrowserPanel > .quick-search {
+        position: absolute;
+        width: auto;
+        min-width: 16;
+        height: 1;
+        padding: 0 1;
+        background: $qs-bg;
+        color: $qs-fg;
+        display: none;
+    }
+    FileBrowserPanel > .quick-search.no-match {
+        background: $qs-nomatch-bg;
+        color: $qs-nomatch-fg;
+    }
     """
 
     def __init__(
@@ -57,6 +72,10 @@ class FileBrowserPanel(BasePanel):
         self._path_bar = PathBar(path=self._current_path)
         self._file_list = FileList()
         self._footer = Static("", classes="footer")
+        # Quick search (F1.1): drawn over the panel's last row, no layout shift.
+        self._quick_search = Static("", classes="quick-search", markup=False)
+        self._qs_pattern: str | None = None  # None = not searching
+        self._qs_matches: list[int] = []
         self._show_hidden = show_hidden
         self._entries: list[FileEntry] = []
         if sort_field not in SORT_FIELDS:
@@ -73,6 +92,7 @@ class FileBrowserPanel(BasePanel):
         yield self._path_bar
         yield self._file_list
         yield self._footer
+        yield self._quick_search
 
     def on_mount(self) -> None:
         self._file_list.set_sort_indicator(self._sort_field, self._sort_ascending)
@@ -210,6 +230,7 @@ class FileBrowserPanel(BasePanel):
         except OSError as exc:
             self._show_error(f"Cannot open {target}: {exc.strerror or exc}")
             return
+        self.end_quick_search()
         self._current_path = target
         self._entries = entries
         self._selected.clear()
@@ -305,6 +326,84 @@ class FileBrowserPanel(BasePanel):
             else:
                 self._selected.add(entry.name)
         self._render_entries()
+
+    # --- quick search (F1.1) ---------------------------------------------------
+
+    @property
+    def quick_search_active(self) -> bool:
+        return self._qs_pattern is not None
+
+    @property
+    def quick_search_pattern(self) -> str:
+        return self._qs_pattern or ""
+
+    @property
+    def quick_search_match_count(self) -> int:
+        return len(self._qs_matches)
+
+    def start_quick_search(self, first_char: str) -> None:
+        """Alt+<char>: start a search with one character typed."""
+        self._qs_pattern = ""
+        self.extend_quick_search(first_char)
+
+    def extend_quick_search(self, char: str) -> None:
+        if self._qs_pattern is None:
+            return
+        self._set_quick_search_pattern(self._qs_pattern + char)
+
+    def shorten_quick_search(self) -> None:
+        """Backspace: drop the last character; an emptied pattern ends the search."""
+        if self._qs_pattern is None:
+            return
+        if len(self._qs_pattern) <= 1:
+            self.end_quick_search()
+            return
+        self._set_quick_search_pattern(self._qs_pattern[:-1])
+
+    def quick_search_next(self) -> None:
+        """Ctrl+Enter: the next match after the cursor, wrapping around."""
+        if self._qs_pattern is None:
+            return
+        target = next_match(self._qs_matches, self._cursor_index())
+        if target is not None:
+            self._move_cursor_to_index(target)
+
+    def end_quick_search(self) -> None:
+        self._qs_pattern = None
+        self._qs_matches = []
+        self._quick_search.display = False
+
+    def _set_quick_search_pattern(self, pattern: str) -> None:
+        self._qs_pattern = pattern
+        self._qs_matches = find_matches(self._file_list.display_names, pattern)
+        target = landing(self._qs_matches, self._cursor_index())
+        if target is not None:
+            self._move_cursor_to_index(target)
+        self._render_quick_search()
+
+    def _cursor_index(self) -> int | None:
+        name = self._file_list.selected_name
+        if name is None or name == "..":
+            return None
+        try:
+            return self._file_list.display_names.index(name)
+        except ValueError:
+            return None
+
+    def _move_cursor_to_index(self, index: int) -> None:
+        self._file_list.select_by_name(self._file_list.display_names[index])
+
+    def _render_quick_search(self) -> None:
+        overlay = self._quick_search
+        overlay.update(f"Search: {self._qs_pattern}  ({len(self._qs_matches)})")
+        overlay.set_class(not self._qs_matches, "no-match")
+        # The panel's last content row — over the footer, inside the frame.
+        overlay.styles.offset = (1, max(0, self.content_size.height - 1))
+        overlay.display = True
+
+    @property
+    def quick_search_overlay(self) -> Static:
+        return self._quick_search
 
     @property
     def file_list(self) -> FileList:

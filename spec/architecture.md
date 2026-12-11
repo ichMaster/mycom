@@ -75,6 +75,8 @@ A panel renders an immutable listing snapshot: `list[FileEntry]` + sort + view m
 
 **Highlighting groups** (v1.1, `panels/highlight.py`) are data: an ordered rule list in TOML — the shipped `mycom/data/highlight.toml`, replaced as a whole by `~/.config/mycom/highlight.toml` when that exists. A rule is a mask (the masks engine) plus optional predicates (`dir`, `symlink`, `executable`, `hidden`, `broken_link`) and a pair of theme colour keys (`normal`, `selected`); the first matching rule wins. The rules load and compile once at startup and both panels share them; an unusable user file logs a warning, falls back to the shipped set and shows a one-line notice. The colour keys resolve to Rich styles in `theme.py` (`HIGHLIGHT_STYLES`); `FileList` renders name cells as Rich `Text` with the resolved style, and no widget holds a colour.
 
+**Quick search** (v1.1, `panels/quick_search.py`) moves the cursor, it never filters: `Alt+<letter/digit>` (the keymap's `quick_search` command in the `panel` context; `Alt+8` stays `select_invert`) starts it, and while it is on, keys resolve first in the keymap's `quick_search` context (`Ctrl+Enter` next, `Backspace` shorten, `Esc` end); printable characters extend the pattern; any other key ends the search and then does its normal job. The pattern is a case-insensitive prefix compiled through the masks engine (`*`/`?` are wildcards), matched over the panel's display-order name list with no disk access.
+
 **View modes** (Brief/Full/Wide) are column layout definitions — data, not subclasses — anticipating v3+ custom columns.
 
 ## File operations engine

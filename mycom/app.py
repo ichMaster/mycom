@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 # Actions that must intercept a key before Textual's own widget-level bindings
 # see it (DataTable claims "enter" for select_cursor; Tab is the framework's
 # default focus-cycling key) — handled in on_key, not App.bind.
-_INTERCEPTED_ACTIONS = frozenset({"switch_panel", "open", "go_up"})
+_INTERCEPTED_ACTIONS = frozenset({"switch_panel", "open", "go_up", "quick_search"})
 
 _RESIZE_STEPS = (30, 50, 70)
 
@@ -159,7 +159,23 @@ class MyComApp(App):
             # leak through to the panel underneath (e.g. Enter dismissing a
             # dialog must not also navigate/go-up the panel behind it).
             return
+        panel = self.active_panel
+        if panel.quick_search_active:
+            if self._handle_quick_search_key(event):
+                return
+            # Any other key (Esc aside) ends the search and then does its own job.
+            panel.end_quick_search()
         if self._command_line.input.has_focus:
+            if (
+                "quick_search" in self._keymap.actions_for_key(event.key, context="panel")
+                and not self._command_line.input.value
+            ):
+                # FAR: Alt+<letter> searches the panel even from an empty command line.
+                event.prevent_default()
+                event.stop()
+                panel.file_list.focus()
+                panel.start_quick_search(event.key.rsplit("+", 1)[-1])
+                return
             # Every key while typing a command belongs to the Input itself
             # (editing, Enter-submits via on_input_submitted, Escape via
             # key_escape) — control keys like Backspace bubble up to here
@@ -167,7 +183,11 @@ class MyComApp(App):
             # navigation underneath while the user is just editing text.
             return
         actions = self._keymap.actions_for_key(event.key, context="panel")
-        if "switch_panel" in actions:
+        if "quick_search" in actions:
+            event.prevent_default()
+            event.stop()
+            panel.start_quick_search(event.key.rsplit("+", 1)[-1])
+        elif "switch_panel" in actions:
             event.prevent_default()
             event.stop()
             self.action_switch_panel()
@@ -184,6 +204,31 @@ class MyComApp(App):
             event.stop()
             self._command_line.focus_input()
             self._command_line.input.insert_text_at_cursor(event.character)
+
+    def _handle_quick_search_key(self, event) -> bool:
+        """Route one key while the active panel's quick search is on (F1.1).
+
+        Returns True if the search consumed the key; False means the key ends
+        the search and goes on to its normal handling (navigation keys, Tab,
+        Enter, F-keys, ...).
+        """
+        panel = self.active_panel
+        actions = self._keymap.actions_for_key(event.key, context="quick_search")
+        if "quick_search_next" in actions:
+            panel.quick_search_next()
+        elif "quick_search_back" in actions:
+            panel.shorten_quick_search()
+        elif "quick_search_end" in actions:
+            panel.end_quick_search()
+        elif "quick_search" in self._keymap.actions_for_key(event.key, context="panel"):
+            panel.extend_quick_search(event.key.rsplit("+", 1)[-1])
+        elif event.is_printable and event.character:
+            panel.extend_quick_search(event.character)
+        else:
+            return False
+        event.prevent_default()
+        event.stop()
+        return True
 
     def _handle_enter(self) -> None:
         panel = self.active_panel

@@ -144,6 +144,8 @@ class FileBrowserPanel(BasePanel):
         except OSError as exc:
             self._show_error(f"Cannot open {self._current_path}: {exc.strerror or exc}")
             return
+        # A reload invalidates the search's match indexes (code review v1.1, finding 4).
+        self.end_quick_search()
         self._reconcile_selection(entries)
         self._entries = entries
         self._disk = disk_space(self._current_path)
@@ -401,7 +403,9 @@ class FileBrowserPanel(BasePanel):
             return None
 
     def _move_cursor_to_index(self, index: int) -> None:
-        self._file_list.select_by_name(self._file_list.display_names[index])
+        names = self._file_list.display_names
+        if 0 <= index < len(names):
+            self._file_list.select_by_name(names[index])
 
     def _render_quick_search(self) -> None:
         overlay = self._quick_search

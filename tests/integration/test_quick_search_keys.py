@@ -193,3 +193,27 @@ async def test_ten_thousand_entry_directory(tmp_path, capsys):
         assert _cursor(app) == "re00001"
     with capsys.disabled():
         print(f"\n[quick search] Alt+r, e on 10,000 entries (Pilot, 2 keys): {elapsed_ms:.0f} ms")
+
+
+@pytest.mark.asyncio
+async def test_listing_reload_ends_the_search(tmp_path):
+    """Code review v1.1, finding 4: match indexes went stale across a reload."""
+    root = _fixture(tmp_path)
+    app = MyComApp()
+    async with app.run_test() as pilot:
+        await _open(pilot, app, root)
+        await pilot.press("alt+r", "e")
+        await pilot.pause()
+        assert app.active_panel.quick_search_active
+
+        for name in NAMES:  # the listing shrinks under the search
+            (root / name).unlink()
+        (root / "only.txt").write_text("x")
+        app.active_panel.refresh_listing()
+        await pilot.pause()
+        assert not app.active_panel.quick_search_active
+        assert not app.active_panel.quick_search_overlay.display
+
+        await pilot.press("ctrl+enter")  # harmless now
+        await pilot.pause()
+        assert app.active_panel.file_list.display_names == ["only.txt"]

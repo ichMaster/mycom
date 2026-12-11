@@ -244,7 +244,7 @@ trailer).
 - **Clean commits.** Each issue = one commit. No mixing work across issues.
 - **No broken code.** Only commit code that passes validation (pytest + ruff).
 - **Tests ship with the feature.** Mock the `LLMClient` seam and the `claude` binary; never call paid APIs or the network; drive UI acceptance through Pilot key presses.
-- **Scope discipline.** Mission Non-goals are binding: no v2+ features early, no plugin system, AI stays optional (offline degradation), generated commands never auto-execute.
+- **Scope discipline.** Mission Non-goals are binding: no v3+ features early, no plugin system, AI stays optional (offline degradation), generated commands never auto-execute.
 - **No data loss.** File operations never leave the source in a broken state; cancellation is always safe.
 - **Contracts stay stable.** A seam change updates `spec/architecture.md` and its contract test in the same commit.
 - **Ask on ambiguity.** If an issue description is unclear, ask the user rather than guessing.

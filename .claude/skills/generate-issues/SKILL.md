@@ -1,6 +1,6 @@
 ---
 name: generate-issues
-description: Decompose a roadmap phase into a per-phase GitHub-issues file at spec/roadmap/implementation/, ready for /upload-issues.
+description: Decompose a roadmap phase into a per-phase issues file at spec/roadmap/implementation/ - the input of /upload-issues (GitHub pipeline) or /track-issues-local (local pipeline). Writes only the local file.
 ---
 
 # Skill: Generate Version Issues
@@ -8,7 +8,9 @@ description: Decompose a roadmap phase into a per-phase GitHub-issues file at sp
 Decompose one roadmap **phase** (`vA.B`, e.g. `v0.3`) into a fine-grained,
 dependency-ordered **issues file**, written to `spec/roadmap/implementation/`.
 The output is the input to `/upload-issues` (which pushes it to GitHub) and then
-`/execute-issues` (which implements it).
+`/execute-issues` (which implements it) — or, in the local pipeline
+(`/ship-phase-local`, `/run-phase-local`), to `/track-issues-local` and
+`/execute-issues-local`, which keep everything on disk.
 
 ## Usage
 
@@ -61,14 +63,14 @@ a coherent, independently shippable slice:
   `LLMClient` seam, state-DB schema) carries a `spec/architecture.md` update +
   its contract test in the **same** issue.
 - Stay **within the phase** — don't pull later phases' scope in early
-  (mission Non-goals are binding; v2+ features stay in far-spec PHASE2).
+  (mission Non-goals are binding; v3+ features stay in far-spec PHASE2).
 
 ### Step 2: Write the issues file
 
 Write `spec/roadmap/implementation/v{A.B}-issues.md` using **exactly** this format:
 
 ````markdown
-# v{A.B} — GitHub Issues
+# v{A.B} — Issues
 
 Issues for phase **v{A.B} — {phase title}** (version **{v0 — MVP | v1 — First
 public release}**), derived from the per-phase Tasks in
@@ -148,7 +150,7 @@ in CI. Filesystem behavior is tested on tmpfs fixtures, not mocks.
 - [roadmap.md](../../roadmap.md) — phase Goal/Tasks/DoD (§v{A.B}).
 - [architecture.md](../../../spec/architecture.md) — {the relevant § sections}.
 - `spec/far-spec/` — the F-item acceptance criteria this phase implements.
-- Generated on upload: `v{A.B}-github-report.md` (MC-xxx → GitHub #), then `v{A.B}-execution-report.md`.
+- Generated next: `v{A.B}-github-report.md` (MC-xxx → GitHub #) or, in the local pipeline, `v{A.B}-tracker.md`; then `v{A.B}-execution-report.md`.
 ````
 
 ### Step 3: Report
@@ -160,6 +162,8 @@ the critical path. Suggest the next step:
 /upload-issues @spec/roadmap/implementation/v{A.B}-issues.md
 ```
 
+(or `/track-issues-local @spec/roadmap/implementation/v{A.B}-issues.md` in the local pipeline)
+
 (Do **not** create GitHub issues here — that's `/upload-issues`. This skill
 only writes the local issues file.)
 
@@ -169,7 +173,7 @@ only writes the local issues file.)
 - **IDs are globally sequential** (`MC-xxx`), continuing across phase files **and** the legacy MC-001…MC-008 — never reset per phase.
 - **Tests in every issue.** Acceptance criteria include the unit/contract/Pilot tests; paid APIs and the `claude` binary are mocked, never called live.
 - **Contract = architecture + test together.** Any contract change lands its `spec/architecture.md` update and contract test in the same issue.
-- **Scope to the phase.** Map issues to the phase's Tasks/DoD; honor mission Non-goals — don't pull v2+ features in early.
+- **Scope to the phase.** Map issues to the phase's Tasks/DoD; honor mission Non-goals — don't pull v3+ features in early.
 - **Honor the DoD.** The issues together must satisfy the phase DoD in roadmap §vA.B.
 - **Ask on ambiguity.** If the phase's Tasks are unclear or under-specified, ask the user before inventing scope.
 - **Don't touch GitHub.** This skill writes only the local file; `/upload-issues` pushes it.

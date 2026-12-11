@@ -62,7 +62,7 @@ Be **adversarial** — hunt for *real* defects, not restatements of what works:
   quoting of file names (spaces, quotes, newlines) in generated or constructed commands; path
   traversal in archive/extract paths.
 - **Seam drift:** code that diverges from the pinned contracts in `spec/architecture.md` or pulls
-  v2+ scope in early (mission Non-goals).
+  v3+ scope in early (mission Non-goals).
 
 For each finding, capture: a **concrete failure scenario** (inputs → wrong result/crash), a
 `file:line` anchor, a **severity** (🔴 HIGH / 🟠 MEDIUM / 🟡 LOW), and a **proposed fix**. Cross-check
@@ -101,7 +101,9 @@ For each **FIX NOW** finding, in criticality order:
    call in any test.
 3. **Validate:** `pytest` (green, deterministic) + `ruff check`. Only commit code that passes.
 4. **Commit** one focused change per finding, referencing the finding number
-   (`fix(<area>): … (code review #N)`), with the `Co-Authored-By` trailer.
+   (`fix(<area>): … (code review vA.B, finding N)`), with the `Co-Authored-By` trailer. Never
+   write `#N` in a commit message: on GitHub `#N` links the commit to issue N, and `Fixes #N`
+   closes it.
 5. **Seam changes** (FileEntry shape, selection invariants, plan/policy seams, keymap registry,
    theme format, `LLMClient`, state-DB schema) update `spec/architecture.md` **and** the contract
    test in the **same** commit.
@@ -120,7 +122,8 @@ Edit the doc **in place**:
   original design), and ensure `spec/architecture.md` reflects contract changes. This record is what
   a later `/generate-issues` reconciles the next phase against — so the next phase builds on what
   was really implemented, not the stale design.
-- Update **"Suggested next actions"** (e.g. `/release-version` for a patch on a released phase;
+- Update **"Suggested next actions"** (e.g. `/release-version` — or `/release-version-local` in the
+  local pipeline — for a patch on a released phase;
   carry deferred items into their phase).
 
 Commit the doc update (a `docs:` commit).
@@ -146,6 +149,7 @@ homes); the final green suite + lint status. If fixes landed on an already-relea
   contract test in the **same** commit. Any fix that alters documented behavior gets an
   **"Architecture impact"** note in the review doc — so the next `/generate-issues` can reconcile
   the following phase against what was really built, not the stale design.
-- **Never release.** No version bump, no tag — recommend `/release-version` and stop.
+- **Never release.** No version bump, no tag — recommend `/release-version` (`/release-version-local`
+  in the local pipeline) and stop.
 - **Ask on genuine ambiguity** — an unclear scope, or a borderline finding where fix-now vs defer
   is a real judgment call the user should make.

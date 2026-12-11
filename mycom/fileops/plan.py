@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import stat
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,6 +45,20 @@ def build_delete_plan(sources: list[Path]) -> OpPlan:
     """Walk each source for deletion. `dst` mirrors `src` — delete_entry only
     reads `.src`/`.is_dir`/`.is_symlink`, never `.dst`."""
     return _build(sources, lambda src: src)
+
+
+def is_readonly(path: Path) -> bool:
+    """True if the file is read-only: the current user cannot write it, or no
+    write bit is set in its mode (the Unix counterpart of a read-only
+    attribute). The mode check matters for root, for whom os.access() always
+    reports write access."""
+    if not os.access(path, os.W_OK):
+        return True
+    try:
+        mode = path.stat().st_mode
+    except OSError:
+        return False
+    return not mode & (stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH)
 
 
 def path_contains(container: Path, path: Path) -> bool:

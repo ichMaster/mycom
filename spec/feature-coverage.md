@@ -48,7 +48,7 @@ Rules of this document:
 | F1.3 | Quick view panel (Ctrl+Q preview) | P1 | v1.5 | [ ] |
 | — | File descriptions (`descript.ion` / diz) | P3 | v3+ / likely dropped | — |
 | F1.4 | Drives / locations menu (Alt+F1/F2) | P1 | v1.2 | [ ] |
-| F1.5 | Free space / totals in panel footer | P1 | v1.1 *(placeholder from v0.2)* | [ ] |
+| F1.5 | Free space / totals in panel footer | P1 | v1.1 *(v0.2 showed a placeholder; real data in v1.1)* | [ ] |
 | F1.6 | Auto-refresh on FS change | P1 | v1.2 | [ ] |
 | F2.6 | Directory shortcuts (Ctrl+0..9) | P2 | v3+ *(read-only list appears in F1.4 menu)* | — |
 

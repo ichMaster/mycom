@@ -11,6 +11,7 @@ from textual.widgets import Static
 
 from mycom.operations.sort import SORT_FIELDS, sort_entries
 from mycom.panels.base import BasePanel, PanelMode
+from mycom.panels.footer import DiskSpace, disk_space, format_footer, listing_totals
 from mycom.panels.highlight import RuleSet
 from mycom.panels.quick_search import find_matches, landing, next_match
 from mycom.panels.views import ViewMode
@@ -71,7 +72,8 @@ class FileBrowserPanel(BasePanel):
         self._current_path = start_path or Path.cwd()
         self._path_bar = PathBar(path=self._current_path)
         self._file_list = FileList()
-        self._footer = Static("", classes="footer")
+        self._footer = Static("", classes="footer", markup=False)
+        self._disk: DiskSpace | None = None
         # Quick search (F1.1): drawn over the panel's last row, no layout shift.
         self._quick_search = Static("", classes="quick-search", markup=False)
         self._qs_pattern: str | None = None  # None = not searching
@@ -104,23 +106,29 @@ class FileBrowserPanel(BasePanel):
     def on_data_table_row_highlighted(self, event) -> None:
         self._update_footer()
 
+    def on_resize(self, event) -> None:
+        self._update_footer()
+
     def _update_footer(self) -> None:
-        count = len(self._entries)
-        text = f"{count} item{'s' if count != 1 else ''}  "
-        if self._selected:
-            total_bytes = sum(e.size for e in self._entries if e.name in self._selected)
-            text += f"{len(self._selected)} selected ({format_size(total_bytes)})"
-        else:
-            text += "0 selected"
+        """F1.5: listing totals, the selection summary, the cursor name and the
+        volume's free/total space (queried on each listing refresh)."""
+        selected_bytes = sum(e.size for e in self._entries if e.name in self._selected)
         name = self._file_list.selected_name
-        if name:
-            text += f"  {name}"
-        if not self.is_active:
-            # Placeholder — no real shutil.disk_usage query yet (decision:
-            # feature-coverage.md Part 3). Not real data; don't wire a
-            # consumer to this expecting an actual free-space figure.
-            text += "  -- free"
-        self._footer.update(text)
+        width = self._footer.size.width or None
+        self._footer.update(
+            format_footer(
+                listing_totals(self._entries),
+                self._disk,
+                selected_count=len(self._selected),
+                selected_bytes=selected_bytes,
+                cursor_name=name if name and name != ".." else None,
+                width=width,
+            )
+        )
+
+    @property
+    def footer_text(self) -> str:
+        return str(self._footer.content)
 
     def refresh_listing(self) -> None:
         """Reload the directory listing from the current path.
@@ -138,6 +146,7 @@ class FileBrowserPanel(BasePanel):
             return
         self._reconcile_selection(entries)
         self._entries = entries
+        self._disk = disk_space(self._current_path)
         self._render_entries()
 
     def _reconcile_selection(self, new_entries: list[FileEntry]) -> None:
@@ -233,6 +242,7 @@ class FileBrowserPanel(BasePanel):
         self.end_quick_search()
         self._current_path = target
         self._entries = entries
+        self._disk = disk_space(target)
         self._selected.clear()
         self._render_entries()
 

@@ -43,8 +43,9 @@ network, no paid calls).
 v0 is built: dual panels with three view modes, sorting, the panel swap and resize, all driven by the keymap
 registry; the dialog kit, the Far theme and the key bar; the selection model, the hidden-files toggle and SQLite
 persistence; copy, move, mkdir, delete and rename with progress, cancellation and the conflict dialog; the command
-line with the PTY runner, `Ctrl+O` and cd-sync; the viewer and the editor with the `$EDITOR` escape hatch. The
-latest release is `0.6.1` (the v0.6 HARDEN sweep). The next phase is v1.1.
+line with the PTY runner, `Ctrl+O` and cd-sync; the viewer and the editor with the `$EDITOR` escape hatch. v1 has
+begun: v1.1 added the shared masks engine (selection dialogs with caret errors), quick search, highlighting groups
+and the real panel footer. The latest release is `1.1.0`. The next phase is v1.2.
 
 **Renumbered on 2026-12-11.** The AI layer moved out of v0 and v1 into a new v2, after the public release: v0.7 →
 v2.1, v0.8 → v2.2, v1.9 → v2.3, v1.10 → v2.4; the new v1.9 is the public release itself, and the maturity set,
@@ -59,7 +60,7 @@ formerly "v2+", is now v3+. Implementation records written before that date (for
 | v0.4 | File operations | ✅ completed | `v0.4.0` (2026-08-03) |
 | v0.5 | Command line, execution, cd-sync | ✅ completed | `v0.5.0` (2026-08-03) |
 | v0.6 | Viewer and editor | ✅ completed | `v0.6.0` (2026-08-03), `v0.6.1` (2026-08-03) |
-| v1.1 | File masks engine, quick search, highlighting | ⏳ planned | — |
+| v1.1 | File masks engine, quick search, highlighting | ✅ completed | `v1.1.0` (2026-12-11) |
 | v1.2 | Locations menu, auto-refresh, clipboard, mouse | ⏳ planned | — |
 | v1.3 | Resilient file operations | ⏳ planned | — |
 | v1.4 | Histories, completion, command-line niceties | ⏳ planned | — |
@@ -302,7 +303,8 @@ clean macOS and Linux machine.
 
 ### v1.1 — File masks engine, quick search, highlighting
 
-**Status:** ⏳ planned.
+**Status:** ✅ completed — released `v1.1.0` on 2026-12-11. Records: [issues](roadmap/implementation/v1.1-issues.md) · [execution report](roadmap/implementation/v1.1-execution-report.md) · [code review](roadmap/implementation/v1.1-code-review.md).
+The owner's manual check in a real terminal (80×24 and 200 columns, `Ctrl+Enter`) is still open.
 
 **Goal:** one masks implementation for every feature that matches names, and panels that feel alive: type-to-jump
 and colour groups.

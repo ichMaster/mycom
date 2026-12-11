@@ -49,6 +49,32 @@ quit = "ctrl+q"
 external_default = true
 ```
 
+## Highlighting rules
+
+`~/.config/mycom/highlight.toml`, if present, **replaces** the shipped rule set
+(`mycom/data/highlight.toml`). It is read once at startup.
+
+```toml
+[[rule]]
+name = "Python sources"        # required; used in notices
+masks = "*.py|test_*"          # the mask language (docs: File masks); omitted = "*"
+dir = false                    # optional predicates, each true or false:
+                               #   dir, symlink, executable, hidden, broken_link
+normal = "hl-exec"             # required: theme colour key when not selected
+selected = "hl-exec-selected"  # required: theme colour key when selected
+```
+
+Rules are tried in order and the first match colours the entry; an entry no rule matches keeps
+the panel colour (yellow when selected). `executable` means a non-directory with any execute
+bit; `hidden` means the name starts with `.`; `broken_link` means a symlink whose target can't be
+reached. Theme colour keys: `hl-dir`, `hl-exec`, `hl-archive`, `hl-temp`, `hl-hidden`,
+`hl-broken`, each with a `-selected` variant. An empty file means no highlighting.
+
+A file that can't be used — not valid TOML, a section other than `[[rule]]`, an unknown key, a
+missing `name`/`normal`/`selected`, an unknown colour key, a malformed mask, a predicate that
+isn't `true`/`false` — is ignored: MyCom logs a warning, shows a one-line notice at startup, and
+uses the shipped rules.
+
 ## Logging
 
 MyCom never logs to stdout/stderr — it owns the whole terminal screen (Textual), and writing

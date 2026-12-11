@@ -16,8 +16,14 @@ Built with Python and Textual.
     Keyboard-first           every current action driven by a central keymap registry
     View modes               Brief / Full / Wide (Ctrl+1/2/3)
     Sorting                  by name, extension, date, or size, with a header direction glyph
-    Selection                Ins/Space toggle, mask select/deselect, invert — yellow highlight,
-                              live footer count + size
+    Selection                Ins/Space toggle, mask select/deselect, invert — yellow highlight
+    File masks               one FAR mask language everywhere: *.py;*.md|test_*, ?, [a-z],
+                              src/**/*.py; a bad mask shows a caret under the bad token
+    Quick search             Alt+<letter> jumps to matching names as you type, Ctrl+Enter
+                              cycles through matches
+    Highlighting             FAR-style colour groups (directories, executables, archives,
+                              temporary, hidden, broken links), rules in a TOML file
+    Panel footer             file/dir totals, selection summary, free/total disk space
     Hidden files toggle      Ctrl+H, global, cursor-preserving
     Persistence               panel paths/sort/view and hidden toggle survive a restart (SQLite,
                               WAL); a vanished saved path falls back gracefully
@@ -93,10 +99,16 @@ overridden in `config.toml` under `[keybindings]` — see Configuration below.
  File operations                       Selection
  ──────────────────────────────        ──────────────────────────────
  F5             Copy                   Ins, Space     Toggle cursor entry, move down
- F6             Move                   + (Alt+=)      Select by mask (e.g. *.py;*.md) —
+ F6             Move                   + (Alt+=)      Select by mask (e.g. *.py|*.bak) —
  Shift+F6       Rename (in place)                      default "*" selects all
  F7             Mkdir                  - (Alt+-)      Deselect by mask
  F8             Delete                 * (Alt+8)      Invert selection
+
+ Quick search
+ ──────────────────────────────
+ Alt+<letter>   Start a search with that letter (Alt+0-9 too; Alt+8 stays Invert)
+ (typing)       Narrow the search;  Backspace  shorten it
+ Ctrl+Enter     Next match (wraps)  Esc        end it; any other key ends it and acts
 
  Viewer (F3)                           Editor (F4)
  ──────────────────────────────        ──────────────────────────────
@@ -115,8 +127,12 @@ directory shows an error dialog instead of a silent empty panel.
 ### Selection
 
 `Ins`/`Space` toggle the cursor entry and advance; `..` can never be selected. Selected rows
-render in yellow. Mask select/deselect (`+`/`-`) prompt for a pattern (default `*`, so `+` then
-`Enter` selects everything); `*` inverts the current selection. Selection is per-panel, survives
+render in yellow. Mask select/deselect (`+`/`-`) prompt for a mask (default `*`, so `+` then
+`Enter` selects everything); `*` inverts the current selection. Masks use the FAR mask language
+shared by every feature that matches names — `*.py;*.md` lists masks, `|` starts an exclude
+section (`*|*.bak;*~`), `?` and `[a-z]` work as in globs, matching ignores case. A malformed mask
+is shown under the input with a caret under the bad token, and the dialog stays open. The full
+grammar is in [docs/masks.md](docs/masks.md). Selection is per-panel, survives
 sort/view-mode changes and refreshes, and clears when you navigate to a different directory. If a
 selected file is replaced on disk by something else under the same name between refreshes, it's
 dropped from the selection rather than silently carrying over to the new file. It's the input
@@ -125,6 +141,24 @@ cursor entry).
 
 `F1` (help) is already bound in the keymap registry but has no handler yet — it arrives with the
 help screen (v1.8).
+
+### Quick Search
+
+`Alt+<letter>` (or a digit) starts a search in the active panel: the cursor jumps to the first
+name starting with what you typed, and a small box over the bottom of the panel shows
+`Search: re  (3)` — the pattern and the number of matches. Keep typing to narrow it, `Backspace`
+to shorten it, `Ctrl+Enter` to move to the next match (wrapping around). `*` and `?` work as
+wildcards inside the pattern; case is ignored. With no match the box turns red and the cursor
+stays where it was. `Esc` ends the search; any other key (arrows, `Enter`, `Tab`, F-keys) ends
+it and then does its usual job. Some terminals send `Ctrl+Enter` as a plain `Enter`; remap
+`quick_search_next` under `[keybindings]` if yours does.
+
+### Highlighting
+
+Names are coloured by FAR-style groups, first match wins: broken symlinks red, hidden files
+dimmed, directories white bold, executables green, archives magenta, temporary files (`*.bak`,
+`*~`, `*.tmp`, …) brown. A selected entry keeps the selection yellow. The rules are data — see
+Configuration below to replace them with your own.
 
 ### File Operations
 
@@ -163,10 +197,12 @@ the default button, and `Esc` always cancels safely. Dialogs can stack.
     Full    name, size, modified date (with column headers)
     Wide    name, size (with column headers)
 
-Directories show `<DIR>` in the size column. Long names truncate with `…` in the table; the
-panel footer shows the item count, the live selection count and total size (`0 selected` when
-empty), and the cursor row's full name. The passive panel's footer additionally shows a
-free-space placeholder (not real disk-usage data yet).
+Directories show `<DIR>` in the size column. Long names truncate with `…` in the table. Each
+panel's footer shows the listing totals (`128 files, 14 dirs, 2.3 GB`), the selection summary
+when something is selected (`3 selected (1.2 MB)`), the cursor row's full name, and the free and
+total space of the panel's volume (`12.3 GB free of 465.6 GB`, the figures `df` shows). It
+updates after every operation. In a narrow panel the name drops out first, then `of <total>`,
+then the totals' size, then the totals — the free space always stays.
 
 ### Command Line & Console
 
@@ -256,6 +292,24 @@ max_context_files = 10
 `[keybindings]` overrides apply to any action name in the keymap registry (`mycom/keymap.py`),
 not just the four shown above — an override for an unknown action name is ignored. `[llm]` is
 not yet used (arrives with the AI command palette, v2.1).
+
+### Highlighting rules
+
+`~/.config/mycom/highlight.toml`, if it exists, **replaces** the shipped rule set
+(`mycom/data/highlight.toml` — copy it as a starting point). Rules are tried in order; the first
+match colours the entry:
+
+```toml
+[[rule]]
+name = "Python sources"
+masks = "*.py|test_*"           # the mask language; omitted = "*"
+dir = false                     # optional: dir, symlink, executable, hidden, broken_link
+normal = "hl-exec"              # theme colour keys: hl-dir, hl-exec, hl-archive, hl-temp,
+selected = "hl-exec-selected"   # hl-hidden, hl-broken, each with a -selected variant
+```
+
+A file that can't be used (bad TOML, an unknown key or colour, a malformed mask) is ignored with
+a one-line notice at startup, and the shipped rules apply.
 
 ### Logging
 

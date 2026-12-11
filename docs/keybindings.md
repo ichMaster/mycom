@@ -36,6 +36,7 @@ Textual routes to the command line instead of the panel — see
 | `Plus` (`Alt+=`) | `select_mask` | Select by mask (prompt, default `*`) |
 | `Minus` (`Alt+-`) | `deselect_mask` | Deselect by mask (prompt) |
 | `Asterisk` (`Alt+8`) | `select_invert` | Invert the current selection |
+| `Alt+A`…`Alt+Z`, `Alt+0`…`Alt+9` (not `Alt+8`) | `quick_search` | Start a quick search with that character |
 | `Ctrl+H` | `toggle_hidden` | Toggle hidden-file visibility, both panels |
 | `Ctrl+O` | `toggle_console` | Recall the last command's output |
 | `F3` | `view` | Open the cursor file read-only in the viewer |
@@ -83,6 +84,53 @@ modes. `FileBrowserPanel.get_selected_files()` returns the selection if non-empt
 cursor file — "selection-else-cursor", sorted (not raw `set` order, so multi-file operation
 order — and thus what a mid-operation cancel leaves behind — is deterministic). File operations
 (below) are its consumer.
+
+## Quick search (v1.1)
+
+`Alt+<letter or digit>` starts a type-to-jump search in the active panel (`Alt+8` stays
+`select_invert`). It also starts from the command line when the command line is empty. While a
+search is on, keys resolve in the keymap's `quick_search` context first:
+
+| Key | Action | Behavior |
+|-----|--------|----------|
+| any printable character, `Alt+<letter>` | — | Extend the pattern |
+| `Backspace` | `quick_search_back` | Shorten the pattern; an empty pattern ends the search |
+| `Ctrl+Enter` | `quick_search_next` | Move to the next match after the cursor, wrapping around |
+| `Esc` | `quick_search_end` | End the search |
+
+Any other key — arrows, `PgUp`/`PgDn`, `Home`/`End`, `Enter`, `Tab`, F-keys — ends the search
+and then does its normal job. Navigating to another directory or reloading the listing ends it
+too. Afterwards printable keys go to the command line again.
+
+Matching is a case-insensitive **prefix** over the names in display order (directories first);
+`*` and `?` inside the pattern are wildcards with the [mask language](masks.md)'s meaning, while
+`;`, `,` and `|` are literal. The cursor stays on its entry while it still matches, otherwise it
+moves to the first match. A box over the panel's last row shows `Search: re  (3)`; with no match
+it turns red and the cursor does not move. The search never filters the listing.
+
+Some terminals deliver `Ctrl+Enter` as plain `Enter` (only terminals with an extended keyboard
+protocol tell them apart). If yours does, bind `quick_search_next` to another key under
+`[keybindings]`.
+
+## Highlighting and the footer (v1.1)
+
+Entries are coloured by highlighting groups — see [Configuration](configuration.md#highlighting-rules)
+for the rule file. With the shipped rules, in order (first match wins): broken symlinks red,
+hidden entries dimmed grey, directories bold white, executables green, archives
+(`*.zip;*.tar;*.gz;*.tgz;*.bz2;*.xz;*.7z;*.rar;*.zst`) magenta, temporary files
+(`*.tmp;*.bak;*~;*.swp;*.temp`) brown; everything else keeps the panel colour. A selected entry
+is yellow (bold for directories) whatever its group. The colours are theme keys
+(`mycom/theme.py`, `HIGHLIGHT_STYLES`); no widget holds a colour.
+
+Each panel's footer shows, separated by two spaces: the listing totals (`128 files, 14 dirs,
+2.3 GB` — the size counts files only), the selection summary when there is a selection
+(`3 selected (1.2 MB)`), the cursor entry's name, and the volume's free and total space
+(`12.3 GB free of 465.6 GB`, from `shutil.disk_usage` — the figures `df` reports). The disk is
+queried whenever the listing is reloaded (navigation, operations, `Ctrl+H`), not on cursor
+moves. When the footer is too narrow (measured in terminal cells), it shrinks in this order: the
+name drops out, the free space loses `of <total>`, the totals lose their size, the totals drop
+out, then the selection summary; the free space always stays. At 80 columns a panel keeps
+`128 files, 14 dirs  12.3 GB free`.
 
 ## File operations (v0.4)
 

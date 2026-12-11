@@ -2,7 +2,7 @@
 
 This folder documents the **actual, implemented code** — not the design.
 
-## Status: v0.6 — Viewer and editor
+## Status: v1.1 — File masks engine, quick search, highlighting
 
 Dual panels navigate the filesystem with a data-driven keymap registry: Tab/Enter/Backspace
 navigation, `Ctrl+U` panel swap (paths, cursor, **and selection**), cursor-restore on going up, an
@@ -44,6 +44,16 @@ a file that changed on disk since it was opened; a binary or oversized file redi
 instead. `Alt+F4` (or `[editor] external_default` in config) hands the file to `$EDITOR` instead,
 the same `App.suspend()` mechanism the command line uses. See
 [Key Bindings](keybindings.md#viewer-v06) for the full behavior.
+
+One mask language serves every feature that matches names: `*.py;*.md|test_*` — `;`/`,`-separated
+masks, an exclude section after `|`, `?`, `[a-z]` classes, `**` in path masks, case ignored (see
+[File masks](masks.md)). The select/deselect dialogs use it and show a malformed mask with a caret
+under the bad token. `Alt+<letter>` starts a quick search that jumps the cursor to matching names
+as you type, with `Ctrl+Enter` cycling through matches. Names are coloured by FAR-style
+highlighting groups loaded from a TOML rule file, and each panel's footer shows the listing
+totals, the selection summary and the volume's real free/total space. See
+[Key Bindings](keybindings.md#quick-search-v11) and
+[Configuration](configuration.md#highlighting-rules).
 
 See [Key Bindings](keybindings.md) (incl. selection, file operations, the command line/console,
 the viewer/editor, the key bar, and the dialog keyboard model) and [Configuration](configuration.md)

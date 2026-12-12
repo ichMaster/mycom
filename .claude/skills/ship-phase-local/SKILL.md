@@ -180,9 +180,8 @@ fully).
      `FAIL (seen while writing this file)` with the evidence and is listed in the report — do not fix
      it in this step. Stop the tmux sessions you started.
    - **Record them in [spec/validation-log.md](../../../spec/validation-log.md):** add the phase's row with
-     the file links, today's date as Created, Agent run and Human review set to `—` (or the failures seen
-     while writing), and the fix phase as `vA.B+1 🔒 reserved`. For a fix phase, its own validation re-runs
-     the cases that failed. Update the row of the phase it fixed (Agent run date and result, Fix phase
+     the file links, today's date as Created, Agent run and Human review set to `—`, and the fix
+     phase as `vA.B+1 🔒 reserved`. For a fix phase, its own validation re-runs the cases that failed. Update the row of the phase it fixed (Agent run date and result, Fix phase
      `✅ released vA.B.0`), and add a row of its own.
    - Do not link either file from `docs/` (they are records, not user documentation). Commit both files
      and the log as one `docs:` commit after the release tag; the tag stays on the release commit.

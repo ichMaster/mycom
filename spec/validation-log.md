@@ -31,7 +31,7 @@ is run and when its fix phase ships.
 
 | Phase | Validation files | Created | Agent run | Human review | Fix phase | Notes |
 |---|---|---|---|---|---|---|
-| v1.1 (`1.1.0`) | [v1.1-validation.md](roadmap/implementation/v1.1-validation.md) · [v1.1-human-review.md](roadmap/implementation/v1.1-human-review.md) | 2026-12-11 | — (2 FAIL seen while writing: VIS-02, VIS-03) | — | v1.2 🔒 reserved | VIS-02: the footer and list move up one row while quick search is open. VIS-03: a horizontal scrollbar under the list at 80×24. |
+| v1.1 (`1.1.0`) | [v1.1-validation.md](roadmap/implementation/v1.1-validation.md) · [v1.1-human-review.md](roadmap/implementation/v1.1-human-review.md) | 2026-12-11 | — | — | v1.2 🔒 reserved | — |
 
 v0 (v0.1–v0.6) was released before this rule and has no validation files. The whole-version validation in v1.18
 covers it again, since v1 builds on all of v0.

@@ -31,7 +31,7 @@ is run and when its fix phase ships.
 
 | Phase | Validation files | Created | Agent run | Human review | Fix phase | Notes |
 |---|---|---|---|---|---|---|
-| v1.1 (`1.1.0`) | [v1.1-validation.md](roadmap/implementation/v1.1-validation.md) · [v1.1-human-review.md](roadmap/implementation/v1.1-human-review.md) | 2026-12-11 | — | — | v1.2 🔒 reserved | — |
+| v1.1 (`1.1.0`) | [v1.1-validation.md](roadmap/implementation/v1.1-validation.md) · [v1.1-human-review.md](roadmap/implementation/v1.1-human-review.md) | 2026-12-11 | 2026-12-12 · tmux, Pilot, computer use (Terminal 2.15) · 31/10/0 | — | v1.2 🔒 reserved | FAIL: MSK-04, HL-02, HL-03, HL-04, QS-04, VIS-01, VIS-02, VIS-03, VIS-04, VIS-06 (the list under the Results table). HL-02 and VIS-01 are older than v1.1; MSK-04 needs a decision between the case and MC-042 |
 
 v0 (v0.1–v0.6) was released before this rule and has no validation files. The whole-version validation in v1.18
 covers it again, since v1 builds on all of v0.

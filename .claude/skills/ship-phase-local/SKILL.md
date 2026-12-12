@@ -179,17 +179,27 @@ fully).
      the expected text are real. A defect seen while doing so goes into the Results table as
      `FAIL (seen while writing this file)` with the evidence and is listed in the report — do not fix
      it in this step. Stop the tmux sessions you started.
-   - **Record them in [spec/validation-log.md](../../../spec/validation-log.md):** add the phase's row with
-     the file links, today's date as Created, Agent run and Human review set to `—`, and the fix
-     phase as `vA.B+1 🔒 reserved`. For a fix phase, its own validation re-runs the cases that failed. Update the row of the phase it fixed (Agent run date and result, Fix phase
-     `✅ released vA.B.0`), and add a row of its own.
-   - Do not link either file from `docs/` (they are records, not user documentation). Commit both files
-     and the log as one `docs:` commit after the release tag; the tag stays on the release commit.
+   - Do not link either file from `docs/` (they are records, not user documentation).
+
+   **7b. LOG THE NEW FILES — mandatory, every time.** Whenever this pipeline creates a validation file
+   (`vA.B-validation.md`, `vA.B-human-review.md`, or a version-wide `vA-validation.md` /
+   `vA-human-review.md`), it writes a row for it in [spec/validation-log.md](../../../spec/validation-log.md)
+   in the same step, before committing. The step is not done until the row exists.
+   - **New row** (one per phase, in roadmap order, in the `## Log` table):
+     ``| vA.B (`A.B.0`) | [vA.B-validation.md](roadmap/implementation/vA.B-validation.md) · [vA.B-human-review.md](roadmap/implementation/vA.B-human-review.md) | <today YYYY-MM-DD> | — | — | vA.B+1 🔒 reserved | — |``
+     For a version's last phase the fix phase is the version validation itself (e.g. `v1.18 🔒 reserved`).
+     Write only facts: `—` for anything that has not happened yet, no findings or guesses in any column.
+   - **Fix phase** (`vA.B`, B even, fixing `vA.(B-1)`): add its own row as above, and in the row of
+     `vA.(B-1)` set the Fix phase cell to `vA.B ✅ released A.B.0`.
+   - **A file already has a row** (rewritten, not new): keep the row and leave Created as it was.
+   - Commit both validation files and the log together as one `docs:` commit after the release tag;
+     the tag stays on the release commit.
 
 Gate the hand-offs: track only after generate wrote the file; execute only after the tracker
 exists; review only after execute closed every tracker row with a green report; docs only after
 the review's fix-now items are committed; **release only after the docs commit and a green suite**;
-validation docs only after the release; the **next phase only after this one's validation docs
+validation docs only after the release; the commit only after their row is in
+`spec/validation-log.md`; the **next phase only after this one's validation docs and log row
 are committed**.
 
 ### Step 2: END OF SCOPE — HARDEN (opt-in only)
@@ -213,8 +223,8 @@ behavior changed, and ships the result as a local **`C` patch release** on the s
 After the scope (and its HARDEN sweep, if approved), **report to chat** (not a file):
 - **Per phase:** MC id range + tracker path, execution commit range + test/lint status, review
   finding counts (**fixed-now / deferred**, with homes), any **Architecture impact** deltas, the
-  docs updated, the local release tag, and the validation docs (case count, any `FAIL` seen
-  while writing them).
+  docs updated, the local release tag, the validation docs (case count, any `FAIL` seen
+  while writing them), and the row written to `spec/validation-log.md`.
 - **HARDEN outcome:** ran (findings fixed, the patch tag) / declined / not offered — plus the
   still-outstanding HIGH/MEDIUM findings and their homes if skipped.
 - **Rollup:** what the scope delivered against its roadmap goal(s).
@@ -246,7 +256,7 @@ summary (phases shipped, phases skipped as already released, anything stopped ea
 - **Next phase only after the previous is released and its validation docs are committed.**
 - **Validation docs are the last step of every phase** (step 7): a human review checklist and agent
   UI test cases, in English, with the harness verified in this session, and a row in
-  `spec/validation-log.md`.
+  `spec/validation-log.md` written in the same step (7b) for every new validation file.
 - **Odd phases develop, even phases fix.** A reserved fix phase builds only what its validation found,
   and never starts before that validation has been run.
 - **Reconciliation is step 0 of every phase** (during `generate-issues` Step 0).

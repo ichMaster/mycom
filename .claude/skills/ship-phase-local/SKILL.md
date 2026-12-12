@@ -1,6 +1,6 @@
 ---
 name: ship-phase-local
-description: Local copy of /ship-phase - the full delivery pipeline over the roadmap without GitHub. For a version (v1), a phase (v1.2), a range, or an explicit list of phases - RECONCILE, generate-issues, track-issues-local (tracker file on disk instead of GitHub issues), execute-issues-local, review-and-fix-issues, UPDATE DOCS (README + docs/ + roadmap status), release-version-local A.B.0 (local commit + tag, per PHASE). Opt-in HARDEN at the end via harden-findings-local. Nothing is pushed; works in a cloud session.
+description: Local copy of /ship-phase - the full delivery pipeline over the roadmap without GitHub. For a version (v1), a phase (v1.2), a range, or an explicit list of phases - RECONCILE, generate-issues, track-issues-local (tracker file on disk instead of GitHub issues), execute-issues-local, review-and-fix-issues, UPDATE DOCS (README + docs/ + roadmap status), release-version-local A.B.0 (local commit + tag, per PHASE), VALIDATION DOCS (a human review checklist + agent UI test cases). Opt-in HARDEN at the end via harden-findings-local. Nothing is pushed; works in a cloud session.
 ---
 
 # Skill: Ship Phase Locally — the full delivery pipeline, no GitHub
@@ -31,12 +31,13 @@ for each PHASE vA.B in scope (roadmap order):
     4. review-and-fix-issues vA.B           (review → ranked doc → fix-now fixes → same doc)
     5. UPDATE DOCS — README + docs/ + the phase's status in spec/roadmap.md
     6. release-version-local A.B.0          ← RELEASE PER PHASE (local commit + local tag vA.B.0)
+    7. VALIDATION DOCS — vA.B-human-review.md (person) + vA.B-validation.md (agent, through the UI)
 → END OF SCOPE: HARDEN (skill: harden-findings-local) — OPT-IN ONLY (--harden, or ask)
 → REPORT to chat (per version block; overall summary for multi-version scopes; how to publish)
 ```
 
 This skill is a **thin orchestrator** — it sequences the sub-skills, adds the reconcile gate, the
-docs-update gate, and the opt-in hardening sweep, and releases per phase; each sub-skill keeps its
+docs-update gate, the validation docs, and the opt-in hardening sweep, and releases per phase; each sub-skill keeps its
 discipline. (For one phase *without* review/docs/release, use `/run-phase-local`.)
 
 > **This pipeline releases locally.** Invoking `/ship-phase-local` is the explicit opt-in to the
@@ -50,8 +51,8 @@ discipline. (For one phase *without* review/docs/release, use `/run-phase-local`
 ```
 
 - **A whole version** — `/ship-phase-local v1` — every phase in it (v1.1 → v1.2 → … → v1.9), each
-  through its six steps incl. its own release; at the end **ask** whether to run the HARDEN sweep.
-- **A single phase** — `/ship-phase-local v1.2` — steps 0–6 for that phase only.
+  through its seven steps incl. its own release and validation docs; at the end **ask** whether to run the HARDEN sweep.
+- **A single phase** — `/ship-phase-local v1.2` — steps 0–7 for that phase only.
 - **A range** — `/ship-phase-local v1.2-v1.5` — phases v1.2…v1.5 in order. A version range
   (`v1-v2`) means every phase of both versions.
 - **An explicit list** — `/ship-phase-local v1.2,v1.4` (comma- or space-separated) — exactly those
@@ -83,12 +84,12 @@ discipline. (For one phase *without* review/docs/release, use `/run-phase-local`
    tracker exist but no release) resumes from its remaining steps — each sub-skill is idempotent
    (`generate` asks overwrite, `track` only adds missing rows, `execute` skips closed issues,
    `release` refuses a downgrade).
-4. **Show the plan once** (phases, the six steps and their side effects: tracker files, one local
-   commit per issue, per-phase local release tags, nothing pushed), then run. Do not ask for
+4. **Show the plan once** (phases, the seven steps and their side effects: tracker files, one local
+   commit per issue, per-phase local release tags, the validation docs, nothing pushed), then run. Do not ask for
    confirmation of the plan — invoking the skill is the approval; pause only for the genuine
    blockers in the rules below.
 
-### Step 1: For each phase — the six steps, gated
+### Step 1: For each phase — the seven steps, gated
 
 Run the phases **strictly in sequence** — phase N+1 starts only after phase N is **released**.
 Invoke each sub-skill via the **Skill tool** (it loads that skill's instructions; follow them
@@ -131,10 +132,51 @@ fully).
 6. **`release-version-local A.B.0`** → bump `VERSION`/`README.md`/`pyproject.toml`/`uv.lock`/
    `RELEASE.txt`, commit, create the annotated tag `vA.B.0` locally. **Release per phase.**
 
+7. **VALIDATION DOCS** — the last step of the phase: two files in `spec/roadmap/implementation/`
+   for checking the released phase through its user interface, written from what *actually shipped*
+   (issues, execution report, code review, `docs/`). English only. Examples:
+   [v1.1-human-review.md](../../../spec/roadmap/implementation/v1.1-human-review.md) and
+   [v1.1-validation.md](../../../spec/roadmap/implementation/v1.1-validation.md).
+   - **`vA.B-human-review.md`** — a short manual checklist for the user, titled `vA.B — Human
+     Review`. The goal is to confirm every feature of the phase is there and works, not to test in
+     depth. A header with the release and links to the phase records; a **Setup** section with a
+     one-line shell command that builds a fixture directory with every kind of entry the checks
+     need; one section per feature; a final **Overall look** (80×24 and a wide terminal, older
+     features still work) and **Result** section. Every check is a `- [ ]` item (the user marks
+     `- [x]`) followed by an indented `  - Comments:` line for the user's notes.
+   - **`vA.B-validation.md`** — test cases for an AI agent that checks the phase the way a user
+     would: start the real app in a terminal, press keys, read the screen. Titled `vA.B — Agent
+     Validation`, linking the human review file. It contains:
+     - **How to run** — the harnesses with exact commands: **A. tmux** (primary: a detached session
+       of a fixed size, e.g. `-x 80 -y 24`, `HOME` pointed at a temp dir so the user's state and
+       config are untouched, `send-keys` key names, `capture-pane -p` for text and `-e` for
+       colours, resize, stop); **B. Textual Pilot** (`run_test(size=…)` + `save_screenshot` SVG,
+       for exact cells and colours — it bypasses the terminal, so not for key encoding);
+       **C. computer use** (only on the user's computer: real terminal, real font and pixels, real
+       key encoding). Plus how to record results.
+     - A **fixture and colour reference** when the phase changes what the screen shows.
+     - **Test-case tables** per feature, one row per case: a stable ID (`<AREA>-NN`), the exact
+       steps (key names as the harness sends them), and the expected result in text *and* visually
+       (colours as hex, position, layout). Mark cases that need harness C with **C**.
+     - A **Visual layout** section: both sizes (80×24 and ~200 columns), nothing shifts when an
+       overlay or dialog opens (compare captures row by row), no stray glyphs or scrollbars, text
+       fits inside borders, dialogs centred.
+     - A **Regression smoke** section for the older features the phase touched.
+     - A **Results** table (ID · Result · Evidence · Comments) covering every case, and a summary
+       line.
+   - **Verify the harness before writing it down:** start the app with the documented tmux commands
+     in this session, press the keys of a few cases, and capture the screen, so the commands and
+     the expected text are real. A defect seen while doing so goes into the Results table as
+     `FAIL (seen while writing this file)` with the evidence and is listed in the report — do not fix
+     it in this step. Stop the tmux sessions you started.
+   - Do not link either file from `docs/` (they are records, not user documentation). Commit both as
+     one `docs:` commit after the release tag; the tag stays on the release commit.
+
 Gate the hand-offs: track only after generate wrote the file; execute only after the tracker
 exists; review only after execute closed every tracker row with a green report; docs only after
 the review's fix-now items are committed; **release only after the docs commit and a green suite**;
-the **next phase only after this one is released**.
+validation docs only after the release; the **next phase only after this one's validation docs
+are committed**.
 
 ### Step 2: END OF SCOPE — HARDEN (opt-in only)
 
@@ -157,7 +199,8 @@ behavior changed, and ships the result as a local **`C` patch release** on the s
 After the scope (and its HARDEN sweep, if approved), **report to chat** (not a file):
 - **Per phase:** MC id range + tracker path, execution commit range + test/lint status, review
   finding counts (**fixed-now / deferred**, with homes), any **Architecture impact** deltas, the
-  docs updated, and the local release tag.
+  docs updated, the local release tag, and the validation docs (case count, any `FAIL` seen
+  while writing them).
 - **HARDEN outcome:** ran (findings fixed, the patch tag) / declined / not offered — plus the
   still-outstanding HIGH/MEDIUM findings and their homes if skipped.
 - **Rollup:** what the scope delivered against its roadmap goal(s).
@@ -186,7 +229,9 @@ summary (phases shipped, phases skipped as already released, anything stopped ea
 - **Docs before the tag.** Step 5 is a gate: a release never ships with a README or `docs/` that
   describe code that doesn't exist (or omit code that does), and the roadmap status matches.
 - **HARDEN is end-of-scope and OPT-IN only.**
-- **Next phase only after the previous is released.**
+- **Next phase only after the previous is released and its validation docs are committed.**
+- **Validation docs are the last step of every phase** (step 7): a human review checklist and agent
+  UI test cases, in English, with the harness verified in this session.
 - **Reconciliation is step 0 of every phase** (during `generate-issues` Step 0).
 - **Sequential and gated.** Never start a step whose predecessor didn't finish cleanly; never
   interleave two phases' pipelines.
@@ -199,5 +244,5 @@ summary (phases shipped, phases skipped as already released, anything stopped ea
   **HARDEN approval question**, a held finding, or any execution/validation failure. No routine
   plan confirmation.
 - **Delegate, never duplicate.** This skill only sequences the sub-skills and adds the gating plus
-  the docs step. IDs stay in the `MC-xxx` namespace, shared with the GitHub pipeline.
+  the docs and validation-docs steps. IDs stay in the `MC-xxx` namespace, shared with the GitHub pipeline.
 - **Ask on a bad target.** If any argument doesn't resolve to a real roadmap version or phase, ask.

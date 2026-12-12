@@ -67,8 +67,8 @@ Be **adversarial** — hunt for *real* defects, not restatements of what works:
 
 For each finding, capture: a **concrete failure scenario** (inputs → wrong result/crash), a
 `file:line` anchor, a **severity** (🔴 HIGH / 🟠 MEDIUM / 🟡 LOW), and a **proposed fix**. Cross-check
-findings against the specs; if a gap is *already scheduled* for a later phase (e.g. v1.3 error
-recovery, v1.2 auto-refresh), note that rather than treating it as new.
+findings against the specs; if a gap is *already scheduled* for a later phase (e.g. v1.5 error
+recovery, v1.3 auto-refresh), note that rather than treating it as new.
 
 ### Step 2: Write the recommendations document (the plan)
 
@@ -86,7 +86,7 @@ Decide **FIX NOW vs DEFER** honestly:
 - **FIX NOW** = real, small, self-contained, high-value, and in-scope now (e.g. a data-loss path,
   a single-writer violation, trivial input validation).
 - **DEFER →** = larger resilience work, or anything already owned by a later roadmap phase — give
-  the home (`v1.3`, `v1.5`, "cleanup/`/simplify`", "documented MVP scope"). Do **not** pull these
+  the home (`v1.5`, `v1.9`, "cleanup/`/simplify`", "documented MVP scope"). Do **not** pull these
   forward.
 
 Commit the doc as the plan (a `docs:` commit).

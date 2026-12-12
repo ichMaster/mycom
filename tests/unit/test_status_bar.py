@@ -44,7 +44,7 @@ def test_status_bar_labels_match_keymap_resolve():
 def test_status_bar_unassigned_slots_are_empty():
     keymap = Keymap()
     slots = keymap.key_bar_slots("panel")
-    assigned_slots = {2, 9}  # F2/F9 are reserved for menus (v1.8), not yet bound
+    assigned_slots = {2, 9}  # F2/F9 are reserved for menus (v1.15), not yet bound
     for slot, action, key_label, action_label in slots:
         if slot in assigned_slots:
             assert (action, key_label, action_label) == ("", "", "")

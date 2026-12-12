@@ -25,8 +25,8 @@ Three architectural rules are load-bearing and non-negotiable:
 - **Theme (`theme.py` + theme files).** All color lives in theme data; default is "Far classic" lifted from FAR's `colormix.cpp`/`palette.cpp` (see the palette table below); truecolor with a 256-color fallback table.
 - **State (`state.py`).** One SQLite DB (WAL) for runtime state and histories; TOML (`config.py`) for user-authored settings. See §Persistence.
 - **Platform layer (`platform/`).** The only place OS-conditional code lives: locations/mounts, trash, clipboard, keychain, open-by-association, conpty specifics. POSIX first-class; Windows best-effort.
-- **AI module (`ai/`, v2).** The `LLMClient` seam over the Anthropic SDK, the command palette (v2.1), and (v2.3) the chat sidebar, explain/summarize, smart selection, and cost guardrails. See §AI layer.
-- **Claude Code integration (`claude_code/`).** Three tiers: suspend/attach launcher (v2.2), headless `claude -p` runner (v2.4), Agent SDK embedding with TUI permission prompts (v2.4). See §Claude Code integration.
+- **AI module (`ai/`, v2).** The `LLMClient` seam over the Anthropic SDK, the command palette (v2.1), and (v2.5) the chat sidebar, explain/summarize, smart selection, and cost guardrails. See §AI layer.
+- **Claude Code integration (`claude_code/`).** Three tiers: suspend/attach launcher (v2.3), headless `claude -p` runner (v2.7), Agent SDK embedding with TUI permission prompts (v2.7). See §Claude Code integration.
 - **Logging.** Structured `logging` from v0.1, env-configurable — the debugging lifeline for a full-screen TUI.
 
 ## Main screen (reference layout)
@@ -75,7 +75,7 @@ A panel renders an immutable listing snapshot: `list[FileEntry]` + sort + view m
 
 **Highlighting groups** (v1.1, `panels/highlight.py`) are data: an ordered rule list in TOML — the shipped `mycom/data/highlight.toml`, replaced as a whole by `~/.config/mycom/highlight.toml` when that exists. A rule is a mask (the masks engine) plus optional predicates (`dir`, `symlink`, `executable`, `hidden`, `broken_link`) and a pair of theme colour keys (`normal`, `selected`); the first matching rule wins. The rules load and compile once at startup and both panels share them; an unusable user file logs a warning, falls back to the shipped set and shows a one-line notice. The colour keys resolve to Rich styles in `theme.py` (`HIGHLIGHT_STYLES`); `FileList` renders name cells as Rich `Text` with the resolved style, and no widget holds a colour.
 
-**Quick search** (v1.1, `panels/quick_search.py`) moves the cursor, it never filters: `Alt+<letter/digit>` (the keymap's `quick_search` command in the `panel` context; `Alt+8` stays `select_invert`) starts it, and while it is on, keys resolve first in the keymap's `quick_search` context (`Ctrl+Enter` next, `Backspace` shorten, `Esc` end); printable characters extend the pattern; any other key ends the search and then does its normal job. The pattern is a case-insensitive prefix compiled through the masks engine (`*`/`?` are wildcards), matched over the panel's display-order name list with no disk access. Any listing reload (navigation, refresh, and v1.2's auto-refresh) ends a search, since its match indexes belong to the old list.
+**Quick search** (v1.1, `panels/quick_search.py`) moves the cursor, it never filters: `Alt+<letter/digit>` (the keymap's `quick_search` command in the `panel` context; `Alt+8` stays `select_invert`) starts it, and while it is on, keys resolve first in the keymap's `quick_search` context (`Ctrl+Enter` next, `Backspace` shorten, `Esc` end); printable characters extend the pattern; any other key ends the search and then does its normal job. The pattern is a case-insensitive prefix compiled through the masks engine (`*`/`?` are wildcards), matched over the panel's display-order name list with no disk access. Any listing reload (navigation, refresh, and v1.3's auto-refresh) ends a search, since its match indexes belong to the old list.
 
 **View modes** (Brief/Full/Wide) are column layout definitions — data, not subclasses — anticipating v3+ custom columns.
 
@@ -140,7 +140,7 @@ Credentials live in neither: `ANTHROPIC_API_KEY` env or the OS keychain.
 palette / sidebar / smart-select / explain
             │ (context builder: OS, shell, cwd, selection names, capped listings)
         LLMClient  ←— the only seam that imports the Anthropic SDK
-            │ streaming, structured outputs, prompt caching (v2.3), count_tokens (v2.3)
+            │ streaming, structured outputs, prompt caching (v2.5), count_tokens (v2.5)
         Anthropic API   (default model: claude-opus-5)
 ```
 
@@ -149,17 +149,17 @@ Rules the whole layer obeys:
 - **The seam.** Core code depends on `LLMClient`, never the SDK. Tests mock the seam; CI makes zero paid calls.
 - **Offline degradation.** No AI object is constructed until an AI feature is invoked; unconfigured entry points show a setup dialog.
 - **Confirm before run.** Generated commands render with an explanation and a danger level (recursive delete, `sudo`, `dd`, pipe-to-shell → red warning); execution only via explicit Run, through the same console pipeline as typed commands.
-- **Structured outputs** for anything the app consumes programmatically (palette result, v2.3 selection predicates) — parsed and validated, never regex-scraped from prose.
-- **Cost guardrails (v2.3).** `count_tokens` preflight on large contexts; a per-session budget with a visible meter and a hard stop.
-- **Context is minimal by default.** The palette (v2.1) sends names and capped listings, never file contents; the v2.3 sidebar reads contents on demand with size caps and prompt-caches the static prefix.
+- **Structured outputs** for anything the app consumes programmatically (palette result, v2.5 selection predicates) — parsed and validated, never regex-scraped from prose.
+- **Cost guardrails (v2.5).** `count_tokens` preflight on large contexts; a per-session budget with a visible meter and a hard stop.
+- **Context is minimal by default.** The palette (v2.1) sends names and capped listings, never file contents; the v2.5 sidebar reads contents on demand with size caps and prompt-caches the static prefix.
 
 ## Claude Code integration
 
 Three tiers, shipped in order, sharing the principle that *the agent's power is gated by the user's explicit consent*:
 
-1. **Suspend/attach (v2.2).** `Ctrl+K` hands the real terminal to `claude` in the active panel's directory; on exit the TUI resumes and panels refresh. Zero protocol surface — maximum robustness.
-2. **Headless runner (v2.4).** `claude -p "<task>" --output-format stream-json` on the selection/cwd; a task pane renders the event stream live; output lands in the viewer; cancel kills the process group.
-3. **Agent SDK embedding (v2.4).** `claude-agent-sdk`'s `query(prompt, options)` with the working dir pinned to the active panel; the transcript pane streams assistant text and tool activity; **SDK permission callbacks surface as dialog-kit TUI dialogs** (allow/deny, per-session scoping) — the agent edits nothing without approval. Panel watchers make the agent's edits visible as they happen.
+1. **Suspend/attach (v2.3).** `Ctrl+K` hands the real terminal to `claude` in the active panel's directory; on exit the TUI resumes and panels refresh. Zero protocol surface — maximum robustness.
+2. **Headless runner (v2.7).** `claude -p "<task>" --output-format stream-json` on the selection/cwd; a task pane renders the event stream live; output lands in the viewer; cancel kills the process group.
+3. **Agent SDK embedding (v2.7).** `claude-agent-sdk`'s `query(prompt, options)` with the working dir pinned to the active panel; the transcript pane streams assistant text and tool activity; **SDK permission callbacks surface as dialog-kit TUI dialogs** (allow/deny, per-session scoping) — the agent edits nothing without approval. Panel watchers make the agent's edits visible as they happen.
 
 The v3+ direction (diff review pane, session manager, an MCP server exposing panel state to any agent) builds on tier 3 and is deliberately out of scope until v2 ships.
 
@@ -180,8 +180,8 @@ mycom/
 ├── viewer/           # Windowed viewer (+ hex/encodings/search, v1)
 ├── editor/           # TextArea editor, $EDITOR escape hatch
 ├── widgets/          # Dialog kit, key bar, shared widgets
-├── ai/               # LLMClient seam, palette (v2.1), sidebar + guardrails (v2.3)
-├── claude_code/      # Launcher (v2.2), headless runner + SDK embed (v2.4)
+├── ai/               # LLMClient seam, palette (v2.1), sidebar + guardrails (v2.5)
+├── claude_code/      # Launcher (v2.3), headless runner + SDK embed (v2.7)
 └── utils/            # Pure helpers
 ```
 

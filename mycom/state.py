@@ -1,5 +1,5 @@
 """SQLite (WAL) runtime state store: per-panel path/sort/view, app-level
-toggles and window state, and (empty until v1.4) history tables.
+toggles and window state, and (empty until v1.7) history tables.
 
 Distinct from `config.py`'s user-authored TOML: this is app-owned, written
 automatically, never hand-edited. Schema-versioned with migrations; a
@@ -41,7 +41,7 @@ _MIGRATIONS: tuple[tuple[int, tuple[str, ...]], ...] = (
                 value TEXT NOT NULL
             )
             """,
-            # Empty until v1.4 (histories) — created now so that phase doesn't
+            # Empty until v1.7 (histories) — created now so that phase doesn't
             # need its own migration just to add the tables.
             """
             CREATE TABLE IF NOT EXISTS command_history (

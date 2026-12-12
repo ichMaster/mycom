@@ -1,6 +1,6 @@
 """The file-masks engine (F1.20): one FAR-style mask grammar for every feature
 that matches names — selection dialogs and highlighting (v1.1), associations
-(v1.4), find file (v1.6), smart selection (v2.3).
+(v1.7), find file (v1.11), smart selection (v2.5).
 
 Grammar (documented for users in docs/masks.md):
 

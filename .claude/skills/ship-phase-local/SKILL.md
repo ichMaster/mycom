@@ -50,7 +50,7 @@ discipline. (For one phase *without* review/docs/release, use `/run-phase-local`
 /ship-phase-local <version|phase|range|list> [--harden]
 ```
 
-- **A whole version** — `/ship-phase-local v1` — every phase in it (v1.1 → v1.2 → … → v1.9), each
+- **A whole version** — `/ship-phase-local v1` — every phase in it (v1.1 → v1.2 → … → v1.18), each
   through its seven steps incl. its own release and validation docs; at the end **ask** whether to run the HARDEN sweep.
 - **A single phase** — `/ship-phase-local v1.2` — steps 0–7 for that phase only.
 - **A range** — `/ship-phase-local v1.2-v1.5` — phases v1.2…v1.5 in order. A version range
@@ -78,13 +78,23 @@ discipline. (For one phase *without* review/docs/release, use `/run-phase-local`
    (`.claude/hooks/cloud-setup.sh`) has already run `uv sync --all-groups`. The full suite takes
    about 2.5 minutes, longer than the default 2-minute command timeout of a cloud session: run it
    with a 10-minute Bash timeout (600000 ms).
-3. **Skip already-shipped phases.** A phase is shipped if its release tag `vA.B.0` exists (v0.1:
+3. **Odd phases develop, even phases fix** (from v1 on, per the roadmap's Versioning rule). A version or range
+   expands to both kinds, in roadmap order. A **reserved** phase (`🔒 reserved`; `vA.B` with B even, or the
+   version's last phase) is a **fix phase**. It runs the same steps, but `generate-issues` takes its issues only
+   from the validation of the phase it follows. Those are every `FAIL` in the Results table of
+   `vA.(B-1)-validation.md`, every problem noted in a Comments line of `vA.(B-1)-human-review.md`, and the row in
+   [spec/validation-log.md](../../../spec/validation-log.md). Nothing new is built. For a version's last phase
+   (v1.18, v2.8), the version-wide validation is run first. **If that validation has not been run yet** (the log
+   row's Agent run and Human review are both `—`), do not start the fix phase. Stop at the phase boundary, and
+   offer to run the agent validation now or to wait for the owner's review. When a fix phase starts, set its
+   roadmap status from `🔒 reserved` to `⏳ planned`.
+4. **Skip already-shipped phases.** A phase is shipped if its release tag `vA.B.0` exists (v0.1:
    `v0.1.1`) **or** `RELEASE.txt` has its `Version A.B.0` block — in a cloud session tags are never
    pushed and may be missing, the file is always there. A phase partially done (issues file or
    tracker exist but no release) resumes from its remaining steps — each sub-skill is idempotent
    (`generate` asks overwrite, `track` only adds missing rows, `execute` skips closed issues,
    `release` refuses a downgrade).
-4. **Show the plan once** (phases, the seven steps and their side effects: tracker files, one local
+5. **Show the plan once** (phases, the seven steps and their side effects: tracker files, one local
    commit per issue, per-phase local release tags, the validation docs, nothing pushed), then run. Do not ask for
    confirmation of the plan — invoking the skill is the approval; pause only for the genuine
    blockers in the rules below.
@@ -169,8 +179,13 @@ fully).
      the expected text are real. A defect seen while doing so goes into the Results table as
      `FAIL (seen while writing this file)` with the evidence and is listed in the report — do not fix
      it in this step. Stop the tmux sessions you started.
-   - Do not link either file from `docs/` (they are records, not user documentation). Commit both as
-     one `docs:` commit after the release tag; the tag stays on the release commit.
+   - **Record them in [spec/validation-log.md](../../../spec/validation-log.md):** add the phase's row with
+     the file links, today's date as Created, Agent run and Human review set to `—` (or the failures seen
+     while writing), and the fix phase as `vA.B+1 🔒 reserved`. For a fix phase, its own validation re-runs
+     the cases that failed. Update the row of the phase it fixed (Agent run date and result, Fix phase
+     `✅ released vA.B.0`), and add a row of its own.
+   - Do not link either file from `docs/` (they are records, not user documentation). Commit both files
+     and the log as one `docs:` commit after the release tag; the tag stays on the release commit.
 
 Gate the hand-offs: track only after generate wrote the file; execute only after the tracker
 exists; review only after execute closed every tracker row with a green report; docs only after
@@ -231,7 +246,10 @@ summary (phases shipped, phases skipped as already released, anything stopped ea
 - **HARDEN is end-of-scope and OPT-IN only.**
 - **Next phase only after the previous is released and its validation docs are committed.**
 - **Validation docs are the last step of every phase** (step 7): a human review checklist and agent
-  UI test cases, in English, with the harness verified in this session.
+  UI test cases, in English, with the harness verified in this session, and a row in
+  `spec/validation-log.md`.
+- **Odd phases develop, even phases fix.** A reserved fix phase builds only what its validation found,
+  and never starts before that validation has been run.
 - **Reconciliation is step 0 of every phase** (during `generate-issues` Step 0).
 - **Sequential and gated.** Never start a step whose predecessor didn't finish cleanly; never
   interleave two phases' pipelines.

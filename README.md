@@ -140,7 +140,7 @@ file operations act on: selection-else-cursor (act on the selection if there is 
 cursor entry).
 
 `F1` (help) is already bound in the keymap registry but has no handler yet — it arrives with the
-help screen (v1.8).
+help screen (v1.15).
 
 ### Quick Search
 
@@ -181,7 +181,7 @@ there is no trash/recycle-bin integration yet.
 ### Key Bar
 
 The bottom row shows all ten F-key slots, generated from the keymap registry — a label can never
-drift from its actual binding, and an unassigned slot (F2, F9 — reserved for menus, v1.8) renders
+drift from its actual binding, and an unassigned slot (F2, F9 — reserved for menus, v1.15) renders
 empty rather than stale. Click a slot to run the same action its key would.
 
 ### Dialogs

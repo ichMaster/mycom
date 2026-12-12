@@ -3,7 +3,7 @@
 Every binding is resolved through one keymap registry (`mycom/keymap.py`): a `Command`
 dataclass maps `action -> key(s) -> context -> label -> slot`. `mycom/app.py` builds Textual's
 runtime bindings from this registry (`App.bind`) instead of hard-coding key strings, and the key
-bar (below) is generated from the same registry's `slot` field — the F9 menus (v1.8) will be
+bar (below) is generated from the same registry's `slot` field — the F9 menus (v1.15) will be
 too — so labels can never drift from actual bindings.
 
 Three actions (`switch_panel`, `open`, `go_up`) are handled in `MyComApp.on_key` instead of

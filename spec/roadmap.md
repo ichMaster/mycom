@@ -24,6 +24,12 @@ phase. Never bump a version without explicit confirmation; invoking `/release-ve
 confirmation. The pre-pivot release `0.1.0` (old concept) approximately delivered the new v0.1 scope; the v0.1
 retrofit therefore shipped as `0.1.1`, and the first fully new phase (v0.2) as `0.2.0`.
 
+**Odd phases develop, even phases fix** (from v1 on). Every development phase `vA.B` (B odd) is followed by a
+reserved phase `vA.B+1` that fixes what the agent validation and the human review of `vA.B` found, and each version
+ends with a reserved phase that validates the whole version (v1.18, v2.8). A reserved phase opens once the
+validation it depends on has been run. [validation-log.md](validation-log.md) records which validation files exist,
+when they were run and which fix phase took the results. v0 predates the rule and keeps its numbers.
+
 Some DoD items need a real terminal, a real Claude account or other people: those are **Manual (owner)** checks.
 The owner performs or confirms them, and only then do they count as passed. Everything automated runs headless
 through Textual's Pilot in temporary directories, with the LLM client mocked and the `claude` binary faked (no
@@ -45,12 +51,19 @@ registry; the dialog kit, the Far theme and the key bar; the selection model, th
 persistence; copy, move, mkdir, delete and rename with progress, cancellation and the conflict dialog; the command
 line with the PTY runner, `Ctrl+O` and cd-sync; the viewer and the editor with the `$EDITOR` escape hatch. v1 has
 begun: v1.1 added the shared masks engine (selection dialogs with caret errors), quick search, highlighting groups
-and the real panel footer. The latest release is `1.1.0`. The next phase is v1.2.
+and the real panel footer. The latest release is `1.1.0`. The next phase is v1.2, the fixes from the v1.1
+validation; then v1.3.
 
 **Renumbered on 2026-12-11.** The AI layer moved out of v0 and v1 into a new v2, after the public release: v0.7 →
 v2.1, v0.8 → v2.2, v1.9 → v2.3, v1.10 → v2.4; the new v1.9 is the public release itself, and the maturity set,
 formerly "v2+", is now v3+. Implementation records written before that date (for example
 [v0.2-issues.md](roadmap/implementation/v0.2-issues.md)) keep the old numbers.
+
+**Renumbered on 2026-12-12.** Development phases moved to odd numbers and the even numbers are reserved for
+validation fixes: v1.2 → v1.3, v1.3 → v1.5, v1.4 → v1.7, v1.5 → v1.9, v1.6 → v1.11, v1.7 → v1.13, v1.8 → v1.15,
+v1.9 → v1.17, v2.2 → v2.3, v2.3 → v2.5, v2.4 → v2.7; v1.1 and v2.1 keep their numbers. References to the moved
+phases were updated everywhere, implementation records included, so deferred findings keep pointing at the
+right phase.
 
 | Phase | Title | Status | Release |
 |---|---|---|---|
@@ -61,18 +74,31 @@ formerly "v2+", is now v3+. Implementation records written before that date (for
 | v0.5 | Command line, execution, cd-sync | ✅ completed | `v0.5.0` (2026-08-03) |
 | v0.6 | Viewer and editor | ✅ completed | `v0.6.0` (2026-08-03), `v0.6.1` (2026-08-03) |
 | v1.1 | File masks engine, quick search, highlighting | ✅ completed | `v1.1.0` (2026-12-11) |
-| v1.2 | Locations menu, auto-refresh, clipboard, mouse | ⏳ planned | — |
-| v1.3 | Resilient file operations | ⏳ planned | — |
-| v1.4 | Histories, completion, command-line niceties | ⏳ planned | — |
-| v1.5 | Viewer and editor II | ⏳ planned | — |
-| v1.6 | Find file and content search | ⏳ planned | — |
-| v1.7 | Archives | ⏳ planned | — |
-| v1.8 | Menus, themes, help | ⏳ planned | — |
-| v1.9 | Public release | ⏳ planned | — |
+| v1.2 | v1.1 validation fixes | 🔒 reserved | — |
+| v1.3 | Locations menu, auto-refresh, clipboard, mouse | ⏳ planned | — |
+| v1.4 | v1.3 validation fixes | 🔒 reserved | — |
+| v1.5 | Resilient file operations | ⏳ planned | — |
+| v1.6 | v1.5 validation fixes | 🔒 reserved | — |
+| v1.7 | Histories, completion, command-line niceties | ⏳ planned | — |
+| v1.8 | v1.7 validation fixes | 🔒 reserved | — |
+| v1.9 | Viewer and editor II | ⏳ planned | — |
+| v1.10 | v1.9 validation fixes | 🔒 reserved | — |
+| v1.11 | Find file and content search | ⏳ planned | — |
+| v1.12 | v1.11 validation fixes | 🔒 reserved | — |
+| v1.13 | Archives | ⏳ planned | — |
+| v1.14 | v1.13 validation fixes | 🔒 reserved | — |
+| v1.15 | Menus, themes, help | ⏳ planned | — |
+| v1.16 | v1.15 validation fixes | 🔒 reserved | — |
+| v1.17 | Public release | ⏳ planned | — |
+| v1.18 | v1 validation | 🔒 reserved | — |
 | v2.1 | AI foundation: provider config + command palette | ⏳ planned | — |
-| v2.2 | Open Claude Code here | ⏳ planned | — |
-| v2.3 | AI II: chat sidebar, explain/summarize, smart selection, guardrails | ⏳ planned | — |
-| v2.4 | Claude Code II: headless runner and Agent SDK embedding | ⏳ planned | — |
+| v2.2 | v2.1 validation fixes | 🔒 reserved | — |
+| v2.3 | Open Claude Code here | ⏳ planned | — |
+| v2.4 | v2.3 validation fixes | 🔒 reserved | — |
+| v2.5 | AI II: chat sidebar, explain/summarize, smart selection, guardrails | ⏳ planned | — |
+| v2.6 | v2.5 validation fixes | 🔒 reserved | — |
+| v2.7 | Claude Code II: headless runner and Agent SDK embedding | ⏳ planned | — |
+| v2.8 | v2 validation | 🔒 reserved | — |
 
 ---
 
@@ -282,7 +308,7 @@ round-trips on fixtures (huge file, CRLF, mixed EOL, binary), external-modificat
 v0 makes it feel like Far; v1 makes it *complete enough to publish*: the shared masks engine, quick search,
 highlighting, the locations menu, auto-refresh, the clipboard and the mouse; trash, error recovery and the
 attributes dialog; histories, completion and associations; hex, encodings, search, syntax colour and quick view in
-the viewer and editor; find file; archives; the F9 menus and themes — and the release itself (v1.9). Scope: the
+the viewer and editor; find file; archives; the F9 menus and themes — and the release itself (v1.17). Scope: the
 Phase 1 column of the product scope (§13) without its AI features (F1.30–F1.37, now v2), with each feature's
 acceptance criteria in [far-spec/PYTHON_TUI_PHASE1_SPEC.md](far-spec/PYTHON_TUI_PHASE1_SPEC.md). Depends on: all
 of v0.
@@ -310,8 +336,8 @@ The owner's manual check in a real terminal (80×24 and 200 columns, `Ctrl+Enter
 and colour groups.
 
 Implements F1.20 (masks engine), F1.1 (quick search), F1.2 (highlighting groups) and F1.5 (panel footer). The
-masks engine is the gate of this phase: highlighting uses it here, find file (v1.6), associations (v1.4), the
-recursive attributes dialog (v1.3) and smart selection (v2.3) use it later.
+masks engine is the gate of this phase: highlighting uses it here, find file (v1.11), associations (v1.7), the
+recursive attributes dialog (v1.5) and smart selection (v2.5) use it later.
 
 **Tasks:**
 - `mycom/utils/masks.py` grows from the v0.3 `match_any` helper into the engine: `;`- or `,`-separated globs,
@@ -354,7 +380,26 @@ formatting and the narrow-width order; a 10,000-name match per mask set, measure
 integration (Pilot) — quick search start, narrow, cycle, no-match and exit flows; the mask dialog's inline error;
 highlight colours read back from the rendered rows; lint green.
 
-### v1.2 — Locations menu, auto-refresh, clipboard, mouse
+### v1.2 — v1.1 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v1.1 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v1.1 found, before the next
+development phase builds on it.
+
+**Known so far:** VIS-02 (the panel footer and list move up one row while quick search is open) and VIS-03 (a
+horizontal scrollbar under the file list at 80×24), both seen while the v1.1 validation file was written.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v1.1-validation.md](roadmap/implementation/v1.1-validation.md) and every problem noted in a Comments line of
+[v1.1-human-review.md](roadmap/implementation/v1.1-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.2.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v1.3 — Locations menu, auto-refresh, clipboard, mouse
 
 **Status:** ⏳ planned.
 
@@ -405,7 +450,23 @@ refresh, the polling fallback when the observer raises, the OSC 52 sequence; int
 observer on a temporary directory (files created and deleted during the session), the `Alt+F1`/`Alt+F2` flows,
 clipboard copy and paste through a fake backend, clicks and wheel through `Pilot.click`/`scroll`; lint green.
 
-### v1.3 — Resilient file operations
+### v1.4 — v1.3 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v1.3 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v1.3 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v1.3-validation.md](roadmap/implementation/v1.3-validation.md) and every problem noted in a Comments line of
+[v1.3-human-review.md](roadmap/implementation/v1.3-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.4.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v1.5 — Resilient file operations
 
 **Status:** ⏳ planned.
 
@@ -455,7 +516,23 @@ chmod, an injected ENOSPC writer (partial target removed), recursive chmod with 
 mtime and mode, the `Ctrl+A` dialog through key presses; tests that depend on permission bits skip when run as
 root (the cloud VM) and run locally; lint green.
 
-### v1.4 — Histories, completion, command-line niceties
+### v1.6 — v1.5 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v1.5 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v1.5 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v1.5-validation.md](roadmap/implementation/v1.5-validation.md) and every problem noted in a Comments line of
+[v1.5-human-review.md](roadmap/implementation/v1.5-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.6.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v1.7 — Histories, completion, command-line niceties
 
 **Status:** ⏳ planned.
 
@@ -493,7 +570,7 @@ Implements F1.10 (command history), F1.22 (folder, file and dialog-input histori
   (v1.1) → action: internal viewer, internal editor, a command template (`{file}`, `{dir}`, quoted) run through the
   console pipeline, or the OS default opener (`mycom/platform/open.py`: `open` on macOS, `xdg-open` on Linux,
   started without blocking the TUI). The shipped table: media and documents → OS default, unknown text → internal
-  viewer; archives → archive panel is added in v1.7. `Shift+Enter` always uses the OS default. A rule whose program
+  viewer; archives → archive panel is added in v1.13. `Shift+Enter` always uses the OS default. A rule whose program
   is missing shows an error dialog naming the rule.
 
 **DoD:**
@@ -514,7 +591,23 @@ completion candidates (PATH cache, quoting mid-token, hidden prefix rule), shell
 the `Alt+F8`/`Alt+F12`/`Alt+F11` dialogs, `Ctrl+Down` on a dialog input, `Tab` completion and dropdown, the
 insertion keys, `Enter` through an association with a fake opener; lint green.
 
-### v1.5 — Viewer and editor II
+### v1.8 — v1.7 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v1.7 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v1.7 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v1.7-validation.md](roadmap/implementation/v1.7-validation.md) and every problem noted in a Comments line of
+[v1.7-human-review.md](roadmap/implementation/v1.7-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.8.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v1.9 — Viewer and editor II
 
 **Status:** ⏳ planned.
 
@@ -568,7 +661,23 @@ the regex budget, replace with groups, EOL conversion on save, lexer selection a
 (Pilot) — `F4`/`F7`/`Shift+F8` flows in the viewer, find/replace flows in the editor, the modified-buffer re-decode
 prompt, quick view following the cursor with a fake clock; lint green.
 
-### v1.6 — Find file and content search
+### v1.10 — v1.9 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v1.9 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v1.9 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v1.9-validation.md](roadmap/implementation/v1.9-validation.md) and every problem noted in a Comments line of
+[v1.9-human-review.md](roadmap/implementation/v1.9-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.10.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v1.11 — Find file and content search
 
 **Status:** ⏳ planned.
 
@@ -579,7 +688,7 @@ Implements F1.21 (find file).
 **Tasks:**
 - The find dialog, `Alt+F7` in panel context: masks (v1.1 engine), the root (active directory or a typed path),
   subdirectories with an optional depth, optional content search (plain or regex, case toggle, encoding-aware
-  through the v1.5 detection), size and date quick filters; every input has history (v1.4); the last query is
+  through the v1.9 detection), size and date quick filters; every input has history (v1.7); the last query is
   restored on the next `Alt+F7`.
 - `mycom/fs/search.py`: content search delegates to `rg` (`--json`) when it is on `PATH` and the options map to its
   flags; otherwise an internal scanner in a worker; both return the same match set.
@@ -600,7 +709,23 @@ Implements F1.21 (find file).
 the equivalence of both backends on a fixture corpus, size/date filters; integration (Pilot) — search, stream,
 cancel, jump, `F3` from a result, the restored last query; lint green.
 
-### v1.7 — Archives
+### v1.12 — v1.11 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v1.11 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v1.11 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v1.11-validation.md](roadmap/implementation/v1.11-validation.md) and every problem noted in a Comments line of
+[v1.11-human-review.md](roadmap/implementation/v1.11-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.12.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v1.13 — Archives
 
 **Status:** ⏳ planned.
 
@@ -643,7 +768,23 @@ Implements F1.28 (archive browsing) and F1.29 (create and extract), and complete
 round-trips on fixtures, conflict during extraction, cancelled creation, `Enter` on `.zip`; 7z tests skip without
 the extra; lint green.
 
-### v1.8 — Menus, themes, help
+### v1.14 — v1.13 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v1.13 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v1.13 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v1.13-validation.md](roadmap/implementation/v1.13-validation.md) and every problem noted in a Comments line of
+[v1.13-human-review.md](roadmap/implementation/v1.13-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.14.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v1.15 — Menus, themes, help
 
 **Status:** ⏳ planned.
 
@@ -660,7 +801,7 @@ Implements F1.24 (menu bar), F1.23 (theming) and the keymap-reference part of F2
 - Themes as TOML files: `mycom/themes/far-classic.toml` (the current palette, moved out of `theme.py`),
   `dark-modern.toml` and `light.toml`, plus user themes in `~/.config/mycom/themes/`, each with a `base` it
   inherits from. Keys cover panels, dialogs, menus, viewer and editor, highlighting groups (v1.1) and syntax tokens
-  (v1.5); every key has a 256-colour fallback.
+  (v1.9); every key has a 256-colour fallback.
 - Theme picker at `F9 → Options → Theme`: applies live, without restart; the choice is kept in the state DB
   (`config.toml` stays user-authored).
 - Help, `F1`: a generated keymap reference per context (panel, viewer, editor, dialog) from the registry; the full
@@ -682,7 +823,23 @@ inheritance and fallback, a contrast check of each theme's 256-colour fallback p
 integration (Pilot) — F9 traversal with arrows and hotkeys, invoking an item equals pressing its key, live theme
 switch, `F1` per context; lint green.
 
-### v1.9 — Public release
+### v1.16 — v1.15 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v1.15 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v1.15 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v1.15-validation.md](roadmap/implementation/v1.15-validation.md) and every problem noted in a Comments line of
+[v1.15-human-review.md](roadmap/implementation/v1.15-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.16.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v1.17 — Public release
 
 **Status:** ⏳ planned.
 
@@ -714,11 +871,27 @@ criteria of F1.27 (logging) except AI redaction.
   the Homebrew formula installs and runs.
 - (Manual, owner) The upload to PyPI and the tap update are done by the owner.
 - (Manual, owner) Three external testers complete the workflow; the exit-gate checklist in
-  [feature-coverage.md](feature-coverage.md) (Part 2, v1.9) is complete.
+  [feature-coverage.md](feature-coverage.md) (Part 2, v1.17) is complete.
 
 **Tests:** unit — log rotation and the size cap, subsystem logger names, the `--log-level` flag, the crash-report
 writer, the redaction filter on fixture records; integration — install the built wheel into a clean virtualenv and
 start the app through Pilot; lint green.
+
+### v1.18 — v1 validation (reserved)
+
+**Status:** 🔒 reserved — opens when v1.17 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** the end-of-version gate. Fix what the validation of v1.17 found, then run the agent validation and the
+human review across **the whole of v1** — every phase's cases again, on one build — and fix what fails.
+
+**Tasks:** decided by the validation results: every `FAIL` and every problem noted in a Comments line becomes an
+issue; a version-wide `v1-validation.md` / `v1-human-review.md` pair collects the cases of all v1 phases. Nothing
+new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `1.18.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
 
 ---
 
@@ -728,9 +901,10 @@ The two modules that make MyCom more than a FAR heir, built on the complete file
 command (palette), the coding agent one keystroke away, then a context-aware assistant (chat sidebar,
 explain/summarize, smart selection, cost guardrails) and a real agent host (headless runner → Agent SDK embedding
 with TUI permission prompts). Scope: the AI features of Phase 0 (F0.17–F0.19) and Phase 1 (F1.30–F1.37). Depends
-on: v0; v1 for the F9 menus (v1.8), the FS watchers (v1.2), the clipboard (v1.2), the masks engine (v1.1) and the
-logging redaction filter (v1.9). Moved here from v0/v1 by decision on 2026-12-11: v2.1 was v0.7, v2.2 was v0.8,
-v2.3 was v1.9, v2.4 was v1.10 (its release-engineering task is now v1.9).
+on: v0; v1 for the F9 menus (v1.15), the FS watchers (v1.3), the clipboard (v1.3), the masks engine (v1.1) and the
+logging redaction filter (v1.17). Moved here from v0/v1 by decision on 2026-12-11: v2.1 was v0.7, v2.2 was v0.8,
+v2.3 was v1.9, v2.4 was v1.10 (its release-engineering task is now v1.9). Renumbered again on 2026-12-12
+(odd phases develop, even phases fix): v2.2–v2.4 are now v2.3, v2.5, v2.7, and the public release is v1.17.
 
 **Success criterion:** with an API key and Claude Code installed, the owner does a day of work where the palette
 writes the shell commands, the chat answers questions about the open directory and an embedded agent session
@@ -771,7 +945,7 @@ F1.27.
 - `mycom/ai/danger.py`: a local classifier for recursive delete, `chmod -R`, `dd`, `mkfs`, `sudo`, redirection onto
   devices and pipe-to-shell; it can raise the model's danger level, never lower it. A dangerous command is shown in
   red and needs an extra confirmation before Run is possible.
-- Actions: Run (through the console pipeline of v0.5), Edit (into the command line), Copy (v1.2 clipboard), Cancel;
+- Actions: Run (through the console pipeline of v0.5), Edit (into the command line), Copy (v1.3 clipboard), Cancel;
   nothing runs without Run; API errors (network, rate limit, refusal) show inline and the palette stays usable.
 - Logging redaction verified for AI: prompts are not logged unless `[llm] log_prompts = true`, and API keys never
   appear at any level.
@@ -794,7 +968,23 @@ parsing and validation, credentials resolution order with a fake keychain, the r
 lazy import; integration (Pilot) — the palette flow against `FakeLLMClient` with streamed chunks and a fake clock
 (Run, Edit, Copy, Cancel, `Esc` mid-stream, inline errors, the setup dialog); zero paid calls; lint green.
 
-### v2.2 — Open Claude Code here
+### v2.2 — v2.1 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v2.1 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v2.1 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v2.1-validation.md](roadmap/implementation/v2.1-validation.md) and every problem noted in a Comments line of
+[v2.1-human-review.md](roadmap/implementation/v2.1-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `2.2.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v2.3 — Open Claude Code here
 
 **Status:** ⏳ planned.
 
@@ -813,7 +1003,7 @@ Implements F0.19. The cheapest Claude Code integration with immediate value: sus
 - Binary discovery on `PATH` (`shutil.which`); when it is missing, a dialog explains how to install Claude Code with
   the documentation link — no crash and no dead menu item.
 - `[claude_code] launch = "inline" | "external"`: external opens a new terminal window instead (macOS Terminal or
-  iTerm, `$TERMINAL` on Linux); the panels refresh through the v1.2 watchers.
+  iTerm, `$TERMINAL` on Linux); the panels refresh through the v1.3 watchers.
 - Release notes and README: every Phase 0 feature (F0.1–F0.19) is now shipped.
 
 **DoD:**
@@ -828,7 +1018,23 @@ Implements F0.19. The cheapest Claude Code integration with immediate value: sus
 external, per platform); integration — a fake `claude` script round-trip through the suspend path, the
 missing-binary dialog, the menu entry; lint green.
 
-### v2.3 — AI II: chat sidebar, explain/summarize, smart selection, guardrails
+### v2.4 — v2.3 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v2.3 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v2.3 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v2.3-validation.md](roadmap/implementation/v2.3-validation.md) and every problem noted in a Comments line of
+[v2.3-human-review.md](roadmap/implementation/v2.3-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `2.4.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v2.5 — AI II: chat sidebar, explain/summarize, smart selection, guardrails
 
 **Status:** ⏳ planned.
 
@@ -880,7 +1086,23 @@ threshold, the predicate schema validation and compilation, context assembly cap
 sampling; integration (Pilot) — sidebar, explain and smart-selection flows against a fake streaming client,
 interruption with `Esc`, the budget dialogs; zero paid calls; lint green.
 
-### v2.4 — Claude Code II: headless runner and Agent SDK embedding
+### v2.6 — v2.5 validation fixes (reserved)
+
+**Status:** 🔒 reserved — opens when v2.5 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** fix what the agent validation and the human review of v2.5 found, before the next
+development phase builds on it.
+
+**Tasks:** decided by the validation results: every `FAIL` in the Results table of
+[v2.5-validation.md](roadmap/implementation/v2.5-validation.md) and every problem noted in a Comments line of
+[v2.5-human-review.md](roadmap/implementation/v2.5-human-review.md) becomes an issue. Nothing new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `2.6.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
+
+### v2.7 — Claude Code II: headless runner and Agent SDK embedding
 
 **Status:** ⏳ planned.
 
@@ -893,7 +1115,7 @@ prompts as TUI dialogs). This phase completes the AI layer.
 **Tasks:**
 - `mycom/claude_code/runner.py`: `Ctrl+K T` asks for a one-shot task and runs `claude -p "<task>" --output-format
   stream-json --verbose` in the active directory, in its own process group. A transcript pane renders assistant
-  text, tool calls as one-liners (`⚒ Edit src/app.py`) and the result; the panels refresh through the v1.2 watchers.
+  text, tool calls as one-liners (`⚒ Edit src/app.py`) and the result; the panels refresh through the v1.3 watchers.
   The task is foreground-modal and cancellable (`Esc` → confirm → the process group is terminated, no orphans
   within 2 s). A summary line shows exit status, files touched, duration and cost when reported. A missing or
   logged-out `claude` gets a guided dialog. The transcript stays viewable until the next task.
@@ -933,6 +1155,22 @@ prompts as TUI dialogs). This phase completes the AI layer.
 permission modes, context composition and `@` completion, transcript persistence; integration — a scripted SDK
 session over a mock transport exercising the full approve/deny matrix, the runner pane with a fake binary; zero
 paid calls; lint green.
+
+### v2.8 — v2 validation (reserved)
+
+**Status:** 🔒 reserved — opens when v2.7 has been validated; see the [validation log](validation-log.md).
+
+**Goal:** the end-of-version gate. Fix what the validation of v2.7 found, then run the agent validation and the
+human review across **the whole of v2** — every phase's cases again, on one build — and fix what fails.
+
+**Tasks:** decided by the validation results: every `FAIL` and every problem noted in a Comments line becomes an
+issue; a version-wide `v2-validation.md` / `v2-human-review.md` pair collects the cases of all v2 phases. Nothing
+new is built here.
+
+**DoD:** every failed case passes when the validation harness re-runs it; every fix has a regression test; the
+validation log records the re-run. Released as `2.8.0`; this phase's own validation docs cover the fixes.
+
+**Tests:** a regression test per fix; the failed validation cases re-run through the UI.
 
 ---
 
